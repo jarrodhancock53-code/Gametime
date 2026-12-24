@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), ui = $('#ui'), esc = s => String(s).re
 const num = v => Math.floor(v).toLocaleString('en-US');
 const SV = (b, vb = 64) => `<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="#22304a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`;
 const I = {
-  crew: SV('<circle cx="16" cy="20" r="7" fill="#8a5a3a"/><circle cx="48" cy="20" r="7" fill="#8a5a3a"/><ellipse cx="32" cy="34" rx="22" ry="20" fill="#8a5a3a"/><ellipse cx="32" cy="42" rx="13" ry="9" fill="#f3dcb8" stroke="none"/><circle cx="24" cy="30" r="2" fill="#22304a"/><circle cx="40" cy="30" r="2" fill="#22304a"/><ellipse cx="32" cy="38" rx="4" ry="2.6" fill="#22304a"/>'),
+  crew: SV('<circle cx="10" cy="23" r="5" fill="#7a4a2c"/><circle cx="54" cy="23" r="5" fill="#7a4a2c"/><ellipse cx="32" cy="32" rx="25" ry="20" fill="#a06a42"/><g stroke="none"><ellipse cx="24" cy="40" rx="12" ry="8.500" fill="#fbe7c6"/><ellipse cx="40" cy="40" rx="12" ry="8.500" fill="#fbe7c6"/><circle cx="21" cy="27" r="3.500" fill="#22304a"/><circle cx="43" cy="27" r="3.500" fill="#22304a"/><ellipse cx="32" cy="34" rx="6.500" ry="4.500" fill="#22304a"/></g><path d="m17 39-13-2M17 42 5 46M47 39l13-2M47 42l12 4" stroke-width="2"/>'),
   dmg: SV('<path d="M10 54 40 24" stroke-width="10"/><path d="M10 54 40 24" stroke="#f5a524" stroke-width="4"/><path d="M34 14 56 8 50 30 44 24Z" fill="#dbe6f5"/>'),
   rate: SV('<path d="M37 5 14 36h15l-5 23 26-33H34z" fill="#ffd23c"/>'),
   grill: SV('<rect x="8" y="28" width="48" height="20" rx="6" fill="#46566b"/><path d="M16 48v9M48 48v9"/><path d="M20 20c-4-5 4-7 0-13M32 20c-4-5 4-7 0-13M44 20c-4-5 4-7 0-13" stroke="#f0801f"/>'),
@@ -24,7 +24,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const dailySeed = s => { let h = 2166136261; for (const c of 'chowder' + s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) & 0xFFFFF; };
 
 const UI = (() => {
-  let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null;
+  let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null, guard = 0;
   const D = () => Store.d, snap = () => { const u = D().up; return { crew: u.crew, dmg: u.dmg, rate: u.rate }; };
   const adsOK = () => Money.ready(D().runs);
   const canBuy = k => D().up[k] < CFG.up[k].max && D().coins >= upCost(k, D().up[k]);
@@ -59,7 +59,7 @@ const UI = (() => {
     let unlocked = ''; if (win && cur.mode === 'level' && !cur.target && cur.level === d.level) { d.level++; d.wins++; if (d.level === 6 && !d.skins.includes('guard')) { d.skins.push('guard'); d.skin = 'guard'; unlocked = 'Lifeguard outfit unlocked!'; } if (d.level > CFG.levels) unlocked = 'Endless Tide unlocked!'; }
     if (cur.target || cur.mode === 'daily') addBoard(cur, d.name || 'YOU', sc, true);
     if (!win && cur.mode === 'level') { S.bestProg = runProgress(S); }
-    Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; results();
+    guard = performance.now() + 280; Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; results();
   }
   function lossLine() {
     if (S.boss) { const p = Math.max(1, Math.ceil(S.boss.hp / S.boss.hp0 * 100)); return [p <= 20 ? 'So close!' : p < 60 ? 'Almost!' : 'Good fight!', `${BOSS_INFO[S.boss.kind].name} had ${p}% health left`]; }
@@ -67,7 +67,7 @@ const UI = (() => {
     const p = Math.round(runProgress(S) * 100); return [p > 70 ? 'So close!' : 'Washed out!', `${p}% of the way to the boss`];
   }
   const upName = { crew: 'More otters', dmg: 'Stronger shots', rate: 'Faster fire', grill: 'More grills', recipe: 'Better recipe', net: 'Bigger nets' };
-  const upEff = k => { const l = D().up[k], pc = CFG.up[k].per * 100; return k === 'crew' ? `Start with ${1 + l + 1}` : k === 'grill' ? `Cook ${Math.round(45 / (1 + l * .45))}% faster` : `+${Math.round(k === 'recipe' ? 22 / (1 + l * .22) : k === 'net' ? 12 / (1 + l * .12) : k === 'dmg' ? 13 / (1 + l * .13) : 9 / (1 + l * .09))}% ${k === 'dmg' ? 'damage' : k === 'rate' ? 'speed' : k === 'recipe' ? 'coins' : 'catch'}`; };
+  const upEff = k => { const l = D().up[k], pc = CFG.up[k].per * 100; return k === 'crew' ? `Start with ${1 + l + 1}` : k === 'grill' ? `+${Math.round(45 / (1 + l * .45))}% cooking` : `+${Math.round(k === 'recipe' ? 22 / (1 + l * .22) : k === 'net' ? 12 / (1 + l * .12) : k === 'dmg' ? 13 / (1 + l * .13) : 9 / (1 + l * .09))}% ${k === 'dmg' ? 'damage' : k === 'rate' ? 'speed' : k === 'recipe' ? 'coins' : 'catch'}`; };
   const upCard = (k, free) => { const l = D().up[k], c = upCost(k, l), mx = l >= CFG.up[k].max; return `<button class="up ${free ? 'free can' : ''}" data-a="${free ? 'freeup' : 'buy'}" data-k="${k}"><span style="display:contents">${I[k].replace('<svg', '<svg class="k"')}</span><span>${upName[k]}</span><em>${mx ? 'Max' : upEff(k)}</em><span class="c">${mx ? 'MAX' : free ? I.play + 'Free' : I.coin + num(c)}</span><span class="f"><i></i></span></button>`; };
   function results() {
     const r = res, [h, sub] = r.win ? [cur.mode === 'level' ? 'Pier cleared!' : 'Challenge cleared!', r.unlocked || (r.isBest && r.best ? 'New best score!' : `${S.n} otters made it`)] : lossLine();
@@ -84,12 +84,12 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
     const c = $('#coins'); if (c) c.textContent = num(D().coins);
     ui.querySelectorAll('.up').forEach(b => { if (b.classList.contains('free')) return; const k = b.dataset.k, l = D().up[k], cost = upCost(k, l), can = canBuy(k); b.classList.toggle('can', can); const i = b.querySelector('.f i'); if (i) i.style.transform = `scaleX(${l >= CFG.up[k].max ? 1 : Math.min(1, D().coins / cost)})`; });
     const n = $('#next'); if (n) { const k = ['crew', 'dmg', 'rate'].filter(k => D().up[k] < CFG.up[k].max).sort((a, b) => upCost(a, D().up[a]) - upCost(b, D().up[b]))[0]; const need = k ? upCost(k, D().up[k]) - D().coins : 0; n.textContent = !k ? 'Squad fully upgraded' : need <= 0 ? 'Upgrade ready!' : D().raw >= 1 ? `Cooking your catch: ${num(D().raw)} left` : `${num(Math.ceil(need))} coins to next upgrade`; }
-    const q = $('#rawn'); if (q) q.textContent = D().raw >= 1 ? `${Dock.dish()} · ${(Dock.rate()).toFixed(1)} a second` : 'Grill is empty. Go catch more!';
+    const q = $('#rawn'); if (q) q.textContent = D().raw >= 1 ? `${Dock.dish()} · ${(Dock.rate()).toFixed(0)} a second · tap to cook faster` : 'Grill is empty. Go catch more!';
   }
   // ---- dock
   function dock() {
     const free = adsOK() && D().runs - D().freeRun >= CFG.freeUpgradeEvery ? ['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].filter(k => D().up[k] < CFG.up[k].max).sort((a, b) => upCost(a, D().up[a]) - upCost(b, D().up[b]))[0] : null;
-    scr = 'dock'; Snd.setMode(0); ui.innerHTML = `<div class="tl"><button class="rnd" data-a="home" aria-label="Back">${I.back}</button></div><div class="tr"><span class="pill" style="font-size:24px">${I.coin}<span id="coins"></span></span></div><div class="out" style="left:0;right:0;top:calc(var(--st) + 66px);text-align:center;font-size:20px;-webkit-text-stroke-width:5px"><span id="rawn"></span></div><div class="sheet" style="animation:none"><div class="ups">${['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].map(k => upCard(k, k === free)).join('')}</div><button class="btn go" data-a="play">${allDone() ? 'Endless Tide' : 'Play Pier ' + D().level}</button></div>`; live();
+    scr = 'dock'; Snd.setMode(0); ui.innerHTML = `<div class="tl"><button class="rnd" data-a="home" aria-label="Back">${I.back}</button></div><div class="tr"><span class="pill" style="font-size:24px">${I.coin}<span id="coins"></span></span></div><div class="sheet" style="animation:none"><p class="sub"><span id="rawn"></span></p><div class="ups">${['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].map(k => upCard(k, k === free)).join('')}</div><button class="btn go" data-a="play">${allDone() ? 'Endless Tide' : 'Play Pier ' + D().level}</button></div>`; live();
   }
   function buy(k, free) { const d = D(); if (d.up[k] >= CFG.up[k].max) return; if (!free) { if (!canBuy(k)) { Snd.no(); toast(`${num(Math.ceil(upCost(k, d.up[k]) - d.coins))} more coins needed`); return; } d.coins -= upCost(k, d.up[k]); } else d.freeRun = d.runs; d.up[k]++; Snd.buy(); Store.save(); if (scr === 'dock') dock(); else if (scr === 'over') { const b = ui.querySelector(`.up[data-k="${k}"]`); if (b) b.outerHTML = upCard(k); live(); } }
   // ---- friends
@@ -108,7 +108,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   // ---- shop
   function shop() {
     scr = 'menu'; const d = D(), P = Money.products, it = (ic, n, s, b) => `<div class="item">${ic}<div>${n}<small>${s}</small></div>${b}</div>`, pb = (sku, own) => own ? '<span class="sub">Owned</span>' : `<button class="btn gold" data-a="sku" data-k="${sku}">${P[sku].price}</button>`;
-    const sk = (id, how) => { const own = d.skins.includes(id), pic = I.crew.replace(/#8a5a3a/g, SKINS[id].shirt); return it(pic, SKINS[id].name, own ? 'Looks only' : how, own ? `<button class="btn ${d.skin === id ? 'pale' : ''}" data-a="wear" data-k="${id}">${d.skin === id ? 'Wearing' : 'Wear'}</button>` : id === 'pirate' || id === 'gold' ? pb(id, false) : '<span class="sub">Locked</span>'); };
+    const sk = (id, how) => { const own = d.skins.includes(id), pic = I.crew.replace(/#a06a42/g, SKINS[id].shirt); return it(pic, SKINS[id].name, own ? 'Looks only' : how, own ? `<button class="btn ${d.skin === id ? 'pale' : ''}" data-a="wear" data-k="${id}">${d.skin === id ? 'Wearing' : 'Wear'}</button>` : id === 'pirate' || id === 'gold' ? pb(id, false) : '<span class="sub">Locked</span>'); };
     ui.innerHTML = `<div class="shade" data-a="home"></div><div class="sheet" style="height:84%"><button class="rnd x" data-a="home" aria-label="Close">${I.close}</button><h2>Shop</h2><p class="sub">Demo shop. Nothing here charges you.</p><div class="scroll">${it(I.dock, P.starter.name, P.starter.desc, pb('starter', d.starter))}${it(I.rate, P.noads.name, P.noads.desc, pb('noads', d.noAds))}${sk('sailor', '')}${sk('guard', 'Clear pier 5 to unlock')}${sk('chef', 'Comes in the Starter Crate')}${sk('pirate', 'Looks only, no power')}${sk('gold', 'Looks only, no power')}</div></div>`;
   }
   // ---- demo ad and demo purchase (what the Money provider calls)
@@ -128,7 +128,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
     async send() { addBoard(cur, D().name || 'YOU', res.sc, true); const r = await Share.send(shareData.text, shareData.url), m = $('#cmsg'); if (m) m.textContent = r === 'shared' ? 'Sent!' : r === 'copied' ? 'Copied. Paste it to your friend.' : r === 'manual' ? 'Press and hold the code to copy it.' : 'They play the same level with the same power.'; if (r === 'copied') toast('Copied!'); },
     async sku(b) { if (await Money.buy(b.dataset.k)) { Snd.buy(); shop(); toast('Demo purchase added'); } }, wear(b) { D().skin = b.dataset.k; Store.save(); shop(); },
   };
-  ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; Snd.init(); if (!['buy', 'usecode'].includes(b.dataset.a)) Snd.tap(); ACT[b.dataset.a](b); });
+  ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || performance.now() < guard) return; Snd.init(); if (!['buy', 'usecode'].includes(b.dataset.a)) Snd.tap(); ACT[b.dataset.a](b); });
 
   // ---- steering: drag anywhere, relative to where the thumb landed
   const cv = $('#c'), gain = () => CFG.road * 2 * 1.42 / Math.min(cv.clientWidth, 520);
@@ -143,7 +143,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   addEventListener('resize', () => GLR.resize()); addEventListener('orientationchange', () => setTimeout(() => GLR.resize(), 200));
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && scr !== 'run') useCode(h); });
 
-  View.onEvent = e => { if (e.k === 'boss') tip(BOSS_INFO[e.kind].name + '!'); if (e.k === 'bossland') tip(BOSS_INFO[S.boss.kind].tip); if (e.k === 'bossdie' && S.mode === 'endless') tip('The tide rises!'); };
+  View.onEvent = e => { if (e.k === 'boss') tip(BOSS_INFO[e.kind].name + '!'); if (e.k === 'bossland' && S.boss) tip(BOSS_INFO[S.boss.kind].tip); if (e.k === 'bossdie' && S.mode === 'endless') tip('The tide rises!'); };
   function hudTick(dt) {
     const h = hudC, set = (id, v) => { if (h[id] !== v) { h[id] = v; const e = $(id); if (e) e.textContent = v; } }; set('#sc', num(S.score)); set('#ca', num(S.catch)); const b = S.boss, f = b ? clamp(b.hp / b.hp0, 0, 1) : runProgress(S); const pr = $('#prog'); if (pr) { const q = Math.round(f * 200); if (h.f !== q) { h.f = q; pr.firstChild.style.transform = `scaleX(${f})`; } if (h.b !== !!b) { h.b = !!b; pr.classList.toggle('boss', !!b); } set('#prog b', b ? BOSS_INFO[b.kind].name : S.mode === 'endless' ? `Wave ${S.stage + 1}` : runName(cur)); }
     const t = targetScore(); if (t && !passed && S.score > t) { passed = true; const e = $('#target'); if (e) { e.classList.add('beat'); e.textContent = cur.target ? `You passed ${cur.target.name}!` : 'New best!'; } tip('In the lead!'); Snd.power(); }

@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 #ready h1{font-weight:400;font-size:min(17vw,74px);line-height:.86;text-align:center;transform:rotate(-3deg);margin-top:50px;color:#ffe05a;-webkit-text-stroke:10px var(--ink);text-shadow:0 6px 0 var(--ink)}
 #ready .lv{margin-top:14px;font-size:22px;text-align:center}
 .lv small{display:block;font-size:17px;margin-top:4px}
-#hand{left:0;right:0;bottom:calc(var(--sb) + 148px);text-align:center;font-size:28px}
+#hand{left:0;right:0;bottom:calc(var(--sb) + 132px);text-align:center;font-size:28px}
 #hand svg{width:64px;height:64px;display:block;margin:0 auto 2px;animation:sw 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 0 #22304a88)}
 @keyframes sw{0%,100%{transform:translateX(-62px) rotate(-8deg)}50%{transform:translateX(62px) rotate(8deg)}}
 .nav{margin-top:auto;display:flex;gap:10px;width:100%;max-width:440px;justify-content:center}

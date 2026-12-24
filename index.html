@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 #ready h1{font-weight:400;font-size:min(17vw,74px);line-height:.86;text-align:center;transform:rotate(-3deg);margin-top:50px;color:#ffe05a;-webkit-text-stroke:10px var(--ink);text-shadow:0 6px 0 var(--ink)}
 #ready .lv{margin-top:14px;font-size:22px;text-align:center}
 .lv small{display:block;font-size:17px;margin-top:4px}
-#hand{left:0;right:0;bottom:calc(var(--sb) + 148px);text-align:center;font-size:28px}
+#hand{left:0;right:0;bottom:calc(var(--sb) + 132px);text-align:center;font-size:28px}
 #hand svg{width:64px;height:64px;display:block;margin:0 auto 2px;animation:sw 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 0 #22304a88)}
 @keyframes sw{0%,100%{transform:translateX(-62px) rotate(-8deg)}50%{transform:translateX(62px) rotate(8deg)}}
 .nav{margin-top:auto;display:flex;gap:10px;width:100%;max-width:440px;justify-content:center}
@@ -115,7 +115,7 @@ label{font-size:17px;color:#5a6680;display:block}label input{margin-top:4px}
 // ALL balance numbers live here. Units: metres, seconds.
 const CFG = {
   name: 'Holy Chowder',
-  shareUrl: '',            // filled by the build: where the game lives when it cannot know its own address
+  shareUrl: 'https://claude.ai/artifact/SxXd7Kuvj7NCpA1HfNZnYj',            // filled by the build: where the game lives when it cannot know its own address
   step: 1 / 60,
   road: 4.5,               // half width of the boardwalk
   speed: 7.6,              // scroll speed
@@ -137,8 +137,8 @@ const CFG = {
   dock: { cook: 5, price: 1, offlineCap: 1500 },
 
   // Per level. d = how much of the squad's possible damage each wave asks for.
-  diff: [0.34, 0.62, 0.86, 0.90, 0.92, 0.95, 0.97, 0.99, 1.01, 1.03, 1.05, 1.08],
-  bossSecs: [6.5, 8.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 15],
+  diff: [0.34, 0.60, 0.80, 0.82, 0.84, 0.86, 0.88, 0.90, 0.88, 0.91, 0.92, 0.92],
+  bossSecs: [7, 9.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 17],
   beats: [8, 9, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12],
   bossHurt: [0.16, 0.26, 0.34, 0.36, 0.38, 0.40, 0.42, 0.44, 0.45, 0.46, 0.47, 0.48],
   levels: 12,
@@ -148,6 +148,8 @@ const CFG = {
   std: { level: 6, load: { crew: 5, dmg: 5, rate: 5 } }, // Daily Challenge: same for everyone
   endless: { startLevel: 4, par: { crew: 5, dmg: 5, rate: 5 } }, // fixed difficulty curve, so upgrades carry you further
 
+  gate: { add: [0.42, 0.18], small: 0.22, neg: 0.45, negTop: 1.25, rate: [24, 12] }, // gate values as a share of the expected squad
+  seeds: [12720, 25440, 99896, 135767, 179355, 184358, 135342, 148062, 137631, 204370, 116769, 144923],             // hand-checked layout per level (tools/seeds.mjs)
   boss: { z: 21, enrage: 24, cd: 1.45, warn: 1.15 },
   score: { grunt: 10, runner: 15, brute: 120, urchin: 80, crate: 60, cage: 80, barrel: 30, boss: 1000, bossTime: 25, crew: 6 },
   revive: { min: 12, frac: 0.55, shield: 2.2 },
@@ -174,7 +176,7 @@ const BOSSES = ['crab', 'puffer', 'squid', 'angler'];
 const crewDps = (n, rate, dmg) => CFG.gun.base * Math.pow(Math.max(0, n), CFG.gun.crewPow) * rate * dmg;
 const loadStats = l => ({ n: 1 + l.crew * CFG.up.crew.start, rate: 1 + l.rate * CFG.up.rate.per, dmg: 1 + l.dmg * CFG.up.dmg.per, recruit: 1 + l.crew * CFG.up.crew.recruit });
 const parLoad = lv => { const k = (lv - 1) * CFG.parPerLevel; return { crew: k, dmg: k, rate: k }; };
-const levelSeed = lv => (Math.imul(lv, 0x9E3779B1) >>> 12) & 0xFFFFF;
+const levelSeed = lv => (CFG.seeds && CFG.seeds[lv - 1]) || (Math.imul(lv, 0x9E3779B1) >>> 12) & 0xFFFFF;
 
 // Builds the list of things that will come down the boardwalk.
 function genStage(level, seed, par, startAt) {
@@ -189,11 +191,11 @@ function genStage(level, seed, par, startAt) {
 
   const gateVal = kind => {
     const n = par.n;
-    if (kind === 'add') { const v = Math.max(2, Math.round(n * (0.30 + R() * 0.15))); return { g: 'add', v, max: Math.round(v * 2.1) + 1, per: dps() * 2.6 / (v * 1.1 + 1) }; }
-    if (kind === 'small') { const v = Math.max(1, Math.round(n * 0.17)); return { g: 'add', v, max: Math.round(v * 1.8) + 1, per: dps() * 2.6 / (v + 1) }; }
-    if (kind === 'neg') { const v = Math.max(3, Math.round(n * 0.4)); const top = Math.max(5, Math.round(n * 1.0)); return { g: 'add', v: -v, max: top, per: dps() * 3.0 / (v + top * 0.85) }; }
+    if (kind === 'add') { const v = Math.max(2, Math.round(n * (CFG.gate.add[0] + R() * CFG.gate.add[1]))); return { g: 'add', v, max: Math.round(v * 2.1) + 1, per: dps() * 2.6 / (v * 1.1 + 1) }; }
+    if (kind === 'small') { const v = Math.max(1, Math.round(n * CFG.gate.small)); return { g: 'add', v, max: Math.round(v * 1.8) + 1, per: dps() * 2.6 / (v + 1) }; }
+    if (kind === 'neg') { const v = Math.max(3, Math.round(n * CFG.gate.neg)); const top = Math.max(5, Math.round(n * CFG.gate.negTop)); return { g: 'add', v: -v, max: top, per: dps() * 3.0 / (v + top * 0.85) }; }
     if (kind === 'mul') return { g: 'mul', v: R() < 0.45 ? 2 : 1.5 };
-    if (kind === 'rate') { const v = 18 + Math.round(R() * 10); return { g: 'rate', v, max: v + 16, per: dps() * 2.8 / 14 }; }
+    if (kind === 'rate') { const v = CFG.gate.rate[0] + Math.round(R() * CFG.gate.rate[1]); return { g: 'rate', v, max: v + 16, per: dps() * 2.8 / 14 }; }
   };
   const gates = (z, a, b) => {
     const s = side();
@@ -216,7 +218,7 @@ function genStage(level, seed, par, startAt) {
   const brute = (z, x) => put(z, { k: 'mob', t: 'brute', x, hp: dps() * 3.1 * d, r: 1.15, vz: 0.4, hx: 1.0, bite: Math.max(2, Math.round(par.n * 0.42)) });
   const crates = (z, kinds) => kinds.forEach((c, i) => put(z, {
     k: 'crate', c, x: (i - 1) * 3, w: 1.32, hp: dps() * (c === 'crew' ? 2.5 : c === 'rate' ? 2.5 : c === 'sauce' ? 1.7 : 1.9) * Math.min(1, 0.55 + d * 0.5), r: 1.3,
-    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 20 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: Math.max(1, Math.round(par.n * 0.24)) }));
+    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 25 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: Math.max(1, Math.round(par.n * 0.24)) }));
   const cage = z => put(z, { k: 'cage', x: pick([-1.6, 0, 1.6]), w: 1.5, r: 1.45, hp: dps() * 3.0 * Math.min(1, 0.5 + d * 0.5), v: Math.max(3, Math.round(par.n * 0.55)), bite: Math.max(1, Math.round(par.n * 0.2)) });
   const urchins = z => { const c = 3 + Math.min(4, Math.floor(level / 2)); let x = side() * 2.4; for (let i = 0; i < c; i++) { put(z + i * 6.5, { k: 'mob', t: 'urchin', x, hp: dps() * 2.3, r: 0.95, vz: 5, hx: 0, bite: Math.max(1, Math.round(par.n * 0.2)) }); x = clamp(-x * (0.5 + R() * 0.6) + (R() - 0.5) * 1.6, -3.4, 3.4); } };
   const barrel = (z, x) => put(z, { k: 'barrel', x, hp: dps() * 0.75, r: 0.75, blast: 4.2, bdmg: dps() * 3, bite: Math.max(1, Math.round(par.n * 0.15)) });
@@ -240,15 +242,15 @@ function genStage(level, seed, par, startAt) {
   }
   for (const p of plan) {
     const z = D, n = par.n;
-    if (p === 'g0') { put(z, { k: 'gate', x: -W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 2, max: 5, per: 6 }); put(z, { k: 'gate', x: W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 4, max: 9, per: 4 }); grow(5); }
-    else if (p === 'g' || p === 'gr') { gates(z, 'rate', 'add'); grow(n * 0.24, 0.10); }
-    else if (p === 'g1' || p === 'gn') { gates(z, 'neg', 'small'); grow(n * 0.42); }
-    else if (p === 'gx') { gates(z, 'mul', 'add'); grow(n * 0.5); }
+    if (p === 'g0') { put(z, { k: 'gate', x: -W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 2, max: 5, per: 6 }); put(z, { k: 'gate', x: W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 4, max: 9, per: 4 }); grow(6); }
+    else if (p === 'g' || p === 'gr') { gates(z, 'rate', 'add'); grow(n * 0.3, 0.13); }
+    else if (p === 'g1' || p === 'gn') { gates(z, 'neg', 'small'); grow(n * 0.52); }
+    else if (p === 'gx') { gates(z, 'mul', 'add'); grow(n * 0.52); }
     else if (p === 'h') horde(z, 1, pick(['wall', 'v', 'snake']));
     else if (p === 'h2') { horde(z, 0.62, 'wall', -2.4, 1.7); horde(z + 9, 0.62, 'wall', 2.4, 1.7); }
-    else if (p === 'gh') { const s = side(); horde(z - 4, 0.8, 'wall', s * 2.2, 1.9); const q = gateVal(level > 1 ? 'neg' : 'add'); put(z + 6, Object.assign({ k: 'gate', x: -s * W / 2, w: W / 2 - 0.12, pair: z }, q)); grow(n * 0.3); }
+    else if (p === 'gh') { const s = side(); horde(z - 4, 0.8, 'wall', s * 2.2, 1.9); const q = gateVal(level > 1 ? 'neg' : 'add'); put(z + 6, Object.assign({ k: 'gate', x: -s * W / 2, w: W / 2 - 0.12, pair: z }, q)); grow(n * 0.38); }
     else if (p === 'c0') { crates(z, ['crew', 'loot', 'rate']); grow(n * 0.17, 0.1); }
-    else if (p === 'c') { const a = pick([['crew', 'sauce', 'rate'], ['rate', 'loot', 'crew'], ['sauce', 'crew', 'loot'], ['rate', 'crew', 'sauce']]); crates(z, a); grow(n * 0.17, 0.08); }
+    else if (p === 'c') { const a = pick([['crew', 'sauce', 'rate'], ['rate', 'loot', 'crew'], ['sauce', 'crew', 'loot'], ['rate', 'crew', 'sauce']]); crates(z, a); grow(n * 0.18, 0.1); }
     else if (p === 'cg') { cage(z + 3); horde(z - 5, 0.42, 'wall'); grow(n * 0.38); }
     else if (p === 'b') { const s = side() * 1.6; horde(z, 1.55, 'wall'); barrel(z - 0.8, s); barrel(z + 1.5, -s * 1.4); }
     else if (p === 'u') urchins(z);
@@ -270,7 +272,7 @@ function createRun(opt) {
   const load = opt.load, st = loadStats(load), level = opt.level;
   const S = {
     mode: opt.mode, level, seed: opt.seed, load, stage: 0, t: 0, dist: 0, x: 0, tx: 0, n: st.n, peak: st.n, rate: st.rate, dmg: st.dmg, recruit: st.recruit,
-    frenzy: 0, shield: 0, score: 0, catch: 0, kills: 0, state: 'run', ents: [], bullets: [], pool: [], zones: [], shots: [], boss: null, ev: [], fire: 0, vol: 0, qi: 0,
+    frenzy: 0, shield: 0, score: 0, catch: 0, kills: 0, state: 'run', ents: [], bullets: [], pool: [], act: [], zones: [], shots: [], boss: null, ev: [], fire: 0, vol: 0, qi: 0,
     bossKills: 0, revived: false, lockScore: null, BR: rng(opt.seed ^ 0xB055),
   };
   const pl = opt.mode === 'level' && !opt.fixedPar ? parLoad(level) : (opt.par || load), ps = loadStats(pl);
@@ -363,13 +365,16 @@ function simStep(S) {
 
   // bullets
   const B = S.bullets, sp = G.bulletSpeed * dt, bo = S.boss;
+  const act = S.act; act.length = 0;
+  for (const e of S.ents) if (!e.dead && !(e.k === 'gate' && e.g === 'mul') && e.at - S.dist < G.range + 2) act.push(e);
   for (let i = 0; i < B.length; i++) {
     const b = B[i], z0 = b.z; b.z += sp;
     let best = null, bz = 1e9;
-    for (const e of S.ents) {
-      if (e.dead) continue;
-      const z = e.at - S.dist, hw = e.k === 'mob' || e.k === 'barrel' ? e.r + 0.12 : e.w;
-      if (z + 0.4 >= z0 - 0.35 && z - 0.35 <= b.z && z < bz && z > 0.2 && Math.abs(b.x - e.x) < hw) { if (e.k === 'gate' && e.g === 'mul') continue; best = e; bz = z; }
+    for (let q = 0; q < act.length; q++) {
+      const e = act[q], z = e.at - S.dist;
+      if (z > b.z + 0.35 || e.dead) continue;
+      const hw = e.k === 'mob' || e.k === 'barrel' ? e.r + 0.12 : e.w;
+      if (z + 0.4 >= z0 - 0.35 && z - 0.35 <= b.z && z < bz && z > 0.2 && Math.abs(b.x - e.x) < hw) {  best = e; bz = z; }
     }
     if (best) {
       if (best.k === 'gate') { if (best.v < best.max) { best.v = Math.min(best.max, best.v + b.d / best.per); } best.hitT = S.t; ev.push({ k: 'ghit', x: b.x, z: bz, e: best }); }
@@ -655,14 +660,14 @@ class Builder {
 }
 const M3 = {};
 function buildOtter(name, skin, max) {
-  const B = new Builder(), fur = skin.fur || '#8a5a3a', cream = '#f3dcb8', dark = skin.dark || '#5f3b26', shirt = skin.shirt;
-  B.ball({ p: [0, .4, 0], s: [.27, .32, .24], c: fur }).ball({ p: [0, .42, -.015], s: [.285, .22, .255], c: shirt }).ball({ p: [0, .36, -.13], s: [.17, .2, .13], c: cream }, 6, 4);
-  B.ball({ p: [0, .84, -.03], s: [.26, .22, .24], c: fur }).ball({ p: [0, .78, -.2], s: [.15, .1, .11], c: cream }, 6, 4).ball({ p: [0, .82, -.31], s: [.045, .035, .03], c: '#2a1c18' }, 5, 3);
+  const B = new Builder(), fur = skin.fur || '#a06a42', cream = '#f3dcb8', dark = skin.dark || '#6e4429', shirt = skin.shirt;
+  B.ball({ p: [0, .4, 0], s: [.27, .32, .24], c: fur }).ball({ p: [0, .42, -.015], s: [.315, .25, .285], c: shirt }).ball({ p: [0, .36, -.13], s: [.17, .2, .13], c: cream }, 6, 4);
+  B.ball({ p: [0, .84, -.03], s: [.28, .21, .24], c: fur }).ball({ p: [0, .77, -.17], s: [.21, .12, .13], c: cream }, 8, 4).ball({ p: [0, .82, -.31], s: [.045, .035, .03], c: '#2a1c18' }, 5, 3);
   for (const s of [-1, 1]) {
-    B.ball({ p: [s * .22, .97, .02], s: [.075, .075, .05], c: dark }, 5, 3).ball({ p: [s * .1, .89, -.235], s: [.035, .045, .025], c: '#1d1414' }, 5, 3);
+    B.ball({ p: [s * .25, .92, .02], s: [.06, .06, .05], c: dark }, 5, 3).ball({ p: [s * .1, .89, -.235], s: [.035, .045, .025], c: '#1d1414' }, 5, 3);
     B.ball({ p: [s * .13, .07, -.03], s: [.1, .07, .15], c: dark, sw: s }, 6, 3).ball({ p: [s * .25, .45, -.14], s: [.07, .08, .17], r: [.3, s * -.5, 0], c: fur }, 5, 3);
   }
-  B.ball({ p: [0, .17, .34], s: [.1, .07, .27], r: [-.35, 0, 0], c: dark }, 6, 4);
+  B.ball({ p: [0, .2, .4], s: [.12, .08, .34], r: [-.45, 0, 0], c: dark }, 6, 4);
   // harpoon gun
   B.cyl({ p: [.12, .5, -.42], s: [.055, .62, .055], r: [1.5708, 0, 0], c: skin.gun || '#f5a524' }, 6).cyl({ p: [.12, .5, -.76], s: [.075, .1, .075], r: [1.5708, 0, 0], c: '#3b4a5a' }, 6);
   const h = skin.hat;
@@ -759,7 +764,7 @@ function buildAtlas() {
   const O = '#22304a';
   const ic = (n, f) => cell(n, 128, 128, () => { x.lineJoin = x.lineCap = 'round'; x.strokeStyle = O; x.lineWidth = 9; f(); });
   const fs = () => { x.stroke(); x.fill(); };
-  ic('iotter', () => { x.fillStyle = '#8a5a3a'; for (const s of [30, 98]) { x.beginPath(); x.arc(s, 40, 14, 0, 7); fs(); } x.beginPath(); x.ellipse(64, 68, 44, 40, 0, 0, 7); fs(); x.fillStyle = '#f3dcb8'; x.beginPath(); x.ellipse(64, 84, 28, 20, 0, 0, 7); x.fill(); x.fillStyle = '#22304a'; for (const s of [46, 82]) { x.beginPath(); x.arc(s, 62, 6, 0, 7); x.fill(); } x.beginPath(); x.ellipse(64, 76, 9, 6, 0, 0, 7); x.fill(); });
+  ic('iotter', () => { x.fillStyle = '#7a4a2c'; for (const s of [20, 108]) { x.beginPath(); x.arc(s, 46, 10, 0, 7); fs(); } x.fillStyle = '#a06a42'; x.beginPath(); x.ellipse(64, 64, 50, 40, 0, 0, 7); fs(); x.fillStyle = '#fbe7c6'; x.beginPath(); x.ellipse(47, 80, 24, 17, 0, 0, 7); x.ellipse(81, 80, 24, 17, 0, 0, 7); x.fill(); x.fillStyle = O; for (const s of [42, 86]) { x.beginPath(); x.arc(s, 54, 7, 0, 7); x.fill(); } x.beginPath(); x.ellipse(64, 68, 13, 9, 0, 0, 7); x.fill(); x.lineWidth = 4; for (const s of [-1, 1]) for (const d of [-5, 4]) { x.beginPath(); x.moveTo(64 + s * 30, 80 + d * .5); x.lineTo(64 + s * 56, 80 + d * 2.2); x.stroke(); } });
   ic('irate', () => { x.fillStyle = '#ffd23c'; x.beginPath(); x.moveTo(74, 10); x.lineTo(30, 72); x.lineTo(58, 72); x.lineTo(48, 118); x.lineTo(98, 50); x.lineTo(68, 50); x.closePath(); fs(); });
   ic('isauce', () => { x.fillStyle = '#ff5a1f'; x.beginPath(); x.moveTo(64, 8); x.bezierCurveTo(74, 40, 108, 52, 102, 86); x.bezierCurveTo(98, 112, 80, 120, 64, 120); x.bezierCurveTo(44, 120, 24, 108, 26, 82); x.bezierCurveTo(28, 62, 44, 60, 44, 40); x.bezierCurveTo(56, 44, 66, 30, 64, 8); fs(); x.fillStyle = '#ffd23c'; x.beginPath(); x.ellipse(64, 94, 17, 20, 0, 0, 7); x.fill(); });
   ic('ifish', () => { x.fillStyle = '#ff8a4c'; x.beginPath(); x.moveTo(30, 64); x.lineTo(8, 40); x.lineTo(8, 88); x.closePath(); fs(); x.beginPath(); x.ellipse(70, 64, 46, 29, 0, 0, 7); fs(); x.fillStyle = '#fff'; x.beginPath(); x.arc(94, 56, 9, 0, 7); x.fill(); x.fillStyle = O; x.beginPath(); x.arc(96, 56, 5, 0, 7); x.fill(); });
@@ -828,7 +833,7 @@ const fmt = v => { v = Math.max(0, v); return v >= 1e6 ? (v / 1e6).toFixed(1) + 
 const lerp = (a, b, t) => a + (b - a) * t;
 const View = (() => {
   const G = GLR, A = G.atlas, P = [], MAXP = 520; for (let i = 0; i < MAXP; i++) P.push({ on: false });
-  let pi = 0, S = null, T = THEMES[0], deck = [], time = 0, shake = 0, slow = 1, slowT = 0, freeze = 0, recoil = 0, camX = 0, zoom = 0, cheer = 0, deadT = 0, rateFx = 0, hurtFx = 0, bossY = 0, bossSq = 0, crowdPop = 0;
+  let pi = 0, S = null, T = THEMES[0], deck = [], time = 0, shake = 0, slow = 1, slowT = 0, freeze = 0, recoil = 0, camX = 0, zoom = 0, fwd = .9, cheer = 0, deadT = 0, rateFx = 0, hurtFx = 0, bossY = 0, bossSq = 0, crowdPop = 0;
   let cx = new Float32Array(260), cz = new Float32Array(260), cs = new Float32Array(260), cn = 0, otter = null, dmgAcc = {}, bossFx = null, onEv = null, lastTick = 0;
   function p(o) { const q = P[pi]; pi = (pi + 1) % MAXP; q.on = true; q.t = 0; q.life = .5; q.x = q.y = q.z = q.vx = q.vy = q.vz = 0; q.g = 0; q.s = .3; q.s1 = 0; q.r = q.gr = q.b = 1; q.a = 1; q.u = A.dot; q.mode = 0; q.add = 0; q.rot = 0; q.vr = 0; q.txt = null; q.home = 0; q.mesh = null; q.drag = 0; Object.assign(q, o); return q; }
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -851,7 +856,7 @@ const View = (() => {
         case 'shoot': recoil = 1; Snd.shoot(e.v, S.frenzy > 0); break;
         case 'hit': { if (Math.random() < .5) p({ x: e.x, y: .7, z: z + .3, s: .55, s1: .1, life: .12, u: A.glow, add: 1, r: 1, gr: .9, b: .6 }); Snd.hit(); if (e.e.t === 'brute' || e.e.k !== 'mob') { const k = e.e.id, q = dmgAcc[k] || (dmgAcc[k] = { v: 0, t: 0 }); q.v += e.d; if (time - q.t > .16) { q.t = time; pop(fmt(q.v), e.x + rnd(-.4, .4), 2.1, z + .4, .42, [1, 1, .85], { life: .4, vy: 3.2 }); q.v = 0; } } break; }
         case 'ghit': { p({ x: e.x, y: 1.2, z: z + .1, s: .5, s1: .1, life: .12, u: A.glow, add: 1, r: .8, gr: 1, b: 1 }); if (time - lastTick > .06) { lastTick = time; Snd.tick(clamp(e.e.v / e.e.max, 0, 1)); } break; }
-        case 'bhit': if (Math.random() < .6) p({ x: e.x, y: rnd(1, 2.6), z: z + .4, s: .8, s1: .2, life: .14, u: A.glow, add: 1, r: 1, gr: .85, b: .5 }); Snd.hit(); { const q = dmgAcc.boss || (dmgAcc.boss = { v: 0, t: 0 }); q.v += e.d; if (time - q.t > .14) { q.t = time; pop(fmt(q.v), S.boss.x + rnd(-1.6, 1.6), 3.4 + rnd(0, .8), z, .6, S.frenzy > 0 ? GOLD : [1, 1, 1], { life: .5, vy: 4 }); q.v = 0; } } break;
+        case 'bhit': if (Math.random() < .6) p({ x: e.x, y: rnd(1, 2.6), z: z + .4, s: .8, s1: .2, life: .14, u: A.glow, add: 1, r: 1, gr: .85, b: .5 }); Snd.hit(); { const q = dmgAcc.boss || (dmgAcc.boss = { v: 0, t: 0 }); q.v += e.d; if (time - q.t > .14) { q.t = time; pop(fmt(q.v), e.x * .5 + rnd(-1.6, 1.6), 3.4 + rnd(0, .8), z, .6, S.frenzy > 0 ? GOLD : [1, 1, 1], { life: .5, vy: 4 }); q.v = 0; } } break;
         case 'kill': { const q = e.e, c = COL[q.t || q.k]; const big = q.k !== 'mob' || q.t === 'brute'; burst(e.x, .6, z, big ? 16 : 6, c, big ? 7 : 5, big ? .34 : .22); p({ x: e.x, y: .6, z, s: big ? 1.6 : .7, s1: big ? 3.4 : 1.6, life: .2, u: A.puff, r: 1, gr: 1, b: 1, a: .7 }); if (big) { shake = Math.max(shake, .22); freeze = Math.max(freeze, .035); Snd.smash(); ringFx(e.x, z, 2.2, [1, 1, 1]); } else Snd.kill();
           const n = Math.min(6, q.c === 'loot' ? 6 : q.loot || 0); for (let i = 0; i < n; i++) p({ x: e.x, y: .8, z, vx: rnd(-3, 3), vy: rnd(5, 8), vz: rnd(-2, 2), g: -14, life: 1, s: .62, s1: .5, u: A.ifish, home: 1 }); if (q.c === 'loot') pop('+' + q.v, e.x, 2.4, z, .9, GOLD); break; }
         case 'boom': shake = Math.max(shake, .5); freeze = .05; Snd.boom(); p({ x: e.x, y: 1, z, s: 2, s1: 9, life: .3, u: A.glow, add: 1, r: 1, gr: .7, b: .25 }); burst(e.x, .8, z, 26, [1, .6, .15], 11, .4); ringFx(e.x, z, e.r + 1, [1, .8, .3]); break;
@@ -926,11 +931,13 @@ const View = (() => {
     else if (b.kind === 'squid') { G.add(M3.bsquid, x, y + .2 + Math.sin(time * 2.4) * .15, gz, Math.sin(time * 1.3) * .1, 2.5 * k, 2.4 * (1 + br * 1.6), 2.5, Math.sin(time * 1.7) * .05, 1, 1, 1, f, time * 5, .08, 0); }
     else { const z = S.zones.find(q => q.kind === 'angler' && !q.beam); let pz = gz; if (z) { const u = clamp((z.t / z.warn - .7) / .3, 0, 1); pz = lerp(gz, -7, u * u); } G.add(M3.bangler, x, 2.5 + y + Math.sin(time * 2) * .2, pz, Math.sin(time * 1.2) * .1, 2.35 * k, 2.35 * (1 + br), 2.35, 0, 1, 1, 1, f, 0, 0, z ? .15 : 0); G.sprite(A.glow, x, 5.3 + y, pz + 3.6, 4 + Math.sin(time * 8) * .6, 4, 1, .95, .4, .7, 0, 1); }
   }
+  // Long ground markings are cut into short pieces so they follow the curve of the world.
+  function strip(u, x, y, zc, w, len, r, g, b, a, add = 0) { const n = Math.max(1, Math.ceil(len / 2.6)), h = len / n; for (let i = 0; i < n; i++) G.sprite(u, x, y, zc - len / 2 + h * (i + .5), w, h, r, g, b, a, 1, add); }
   function drawZones() {
     for (const z of S.zones) {
       if (z.t < 0) continue; const u = clamp(z.t / z.warn, 0, 1), hot = z.done, bl = .35 + u * .4 + (Math.sin(time * (14 + u * 20)) > 0 ? .15 : 0), W = CFG.road, a = Math.max(-W, z.x - z.w), b = Math.min(W, z.x + z.w), x = (a + b) / 2, w = b - a, k = hot ? 1 - (z.t - z.warn) / .45 : 1;
-      if (z.beam) { G.sprite(A.panel, x, .06, -6, w, 24, 1, .95, .3, bl * k * .8, 1); if (hot) { G.sprite(A.white, x, .1, -6, w, 24, 1, 1, .7, .8 * k, 1, 1); G.sprite(A.glow, x, 1.4, -4, w * 2.6, 26, 1, 1, .5, k, 1, 1); } else G.sprite(A.white, x, .07, -6, w * u, 24, 1, .85, .2, .3, 1); continue; }
-      G.sprite(A.panel, x, .06, -5, w, 21, 1, .16, .18, bl * k, 1); G.sprite(A.white, x, .07, -5, w, 21 * u, 1, .1, .12, .3 * k, 1); if (!hot) G.text('!', x, 1.2 + Math.sin(time * 12) * .15, -3.4, 2, 1, .95, .3, 1, 0, .05);
+      if (z.beam) { strip(A.white, x, .06, -6, w, 24, 1, .9, .2, bl * k * .7); if (hot) { strip(A.white, x, .1, -6, w, 24, 1, 1, .7, .8 * k, 1); for (let i = 0; i < 8; i++) G.sprite(A.glow, x, .8, 3 - i * 3, w * 2.4, w * 2.4, 1, 1, .5, k, 0, 1); } else strip(A.white, x, .07, -6, w * u, 24, 1, .75, .1, .45); continue; }
+      strip(A.white, x, .06, -5, w, 21, 1, .16, .18, bl * k * .62); strip(A.white, x, .07, -5, w * u, 21, 1, .08, .1, .34 * k); for (const s of [a, b]) strip(A.white, s, .08, -5, .14, 21, 1, 1, 1, .8 * k); if (!hot) G.text('!', x, 1.4 + Math.sin(time * 12) * .15, -8.5, 2.4, 1, .95, .3, 1, 0, .05);
       if (z.kind === 'squid') { const up = Math.min(1, u * 1.5), dn = hot ? 1 : u > .86 ? (u - .86) / .14 : 0; G.add(M3.tent, z.x, -1.2 + up * 1.2 - (1 - k) * 4, -5.5, 0, 1.5, 1.5 * up + .01, 1.5, Math.sin(time * 6 + z.x) * .08 * (1 - dn), 1, 1, 1, 0, 0, 0, dn * dn * 1.45); }
     }
     for (const q of S.shots) if (q.z < CFG.boss.z - 1) { G.add(M3.ball, q.x, .7, -q.z, 0, .28, .28, .5, 0, 1, .5, .1, .2, 0, 0, 0); G.sprite(A.glow, q.x, .7, -q.z, 1.3, 1.3, 1, .4, .1, .6, 0, 1); G.sprite(A.shadow, q.x, .03, -q.z, .8, .8, .05, .05, .2, .35, 1); }
@@ -951,15 +958,15 @@ const View = (() => {
       const s = q.s1 ? lerp(q.s, q.s1, 1 - (1 - u) * (1 - u)) : q.s * (1 - u * .5); G.sprite(q.u, q.x, q.y, q.z, s, s, q.r, q.gr, q.b, q.a * (q.s1 && !q.home ? 1 - u : u > .7 && !q.home ? (1 - u) / .3 : 1), q.mode, q.add, q.rot, q.home ? .03 : 0); }
   }
   function camera(dt, rx) {
-    camX += (rx * .32 - camX) * (1 - Math.exp(-dt * 7)); shake *= Math.exp(-dt * 7); const as = G.aspect, fov = .87, need = 11.1, dist = need / (2 * Math.tan(fov / 2) * Math.min(as, .72)), k = dist * (1 - zoom * .16), sh = shake * .5; const tgt = cheer > 0 || deadT > 0 ? 1 : 0; zoom += (tgt - zoom) * (1 - Math.exp(-dt * 3));
-    const pit = lerp(.61, .7, zoom), back = .165, ang = .8; const px = camX + (Math.random() - .5) * sh, py = Math.sin(ang) * k + (Math.random() - .5) * sh, pz = Math.cos(ang) * k * .98; G.camera(px, py, pz, camX * .9, py - Math.tan(pit) * 10, pz - 10, fov);
+    camX += (rx * .32 - camX) * (1 - Math.exp(-dt * 7)); shake *= Math.exp(-dt * 7); const as = G.aspect, fov = .87, need = 11.1, dist = need / (2 * Math.tan(fov / 2) * Math.min(as, .72)), k = dist * (1 - zoom * .16), sh = shake * .5; fwd += (lerp(.9, 0, Math.min(1, S.n / 110)) - fwd) * (1 - Math.exp(-dt * 2)); const tgt = cheer > 0 || deadT > 0 ? 1 : 0; zoom += (tgt - zoom) * (1 - Math.exp(-dt * 3));
+    const pit = lerp(.61, .7, zoom), back = .165, ang = .8; const px = camX + (Math.random() - .5) * sh, py = Math.sin(ang) * k + (Math.random() - .5) * sh, pz = Math.cos(ang) * k * .98 - fwd; G.camera(px, py, pz, camX * .9, py - Math.tan(pit) * 10, pz - 10, fov);
   }
   // returns the time scale the simulation should run at
   function frame(dt, acc) {
     if (!S) return 1; events(); let ts = 1; if (freeze > 0) { freeze -= dt; ts = 0; } else if (slowT > 0) { slowT -= dt; ts = slow; } const vd = dt * (ts || .05); time += vd; if (cheer > 0) cheer += dt; if (deadT > 0) deadT += dt; hurtFx *= Math.exp(-dt * 6); rateFx *= Math.exp(-dt * 3);
     const live = S.state === 'run' || S.state === 'boss', ex = live && ts ? acc : 0, rd = S.dist + ex * CFG.speed, rx = S.x + (S.vx || 0) * ex * (live ? 1 : 0);
-    G.env.time = time; G.env.scroll = rd; G.begin(); camera(dt, rx); world(rd); drawZones(); const n = crowd(vd, rx); for (const e of S.ents) { const z = e.at - rd; if (z < CFG.spawnZ && z > -7) drawEnt(e, z, dt); } if (S.boss) drawBoss(S.boss, dt);
-    const tier = Math.min(5, Math.floor((S.dmg - 1) / .4)), bc = S.frenzy > 0 ? [1, .55, .12] : [[1, .93, .5], [.55, 1, .6], [.45, .85, 1], [.8, .6, 1], [1, .5, .75], [1, .4, .3]][tier], bs = 1 + tier * .1 + (S.frenzy > 0 ? .45 : 0); for (const b of S.bullets) { const z = -(b.z + ex * CFG.gun.bulletSpeed); G.add(M3.bolt, b.x, .72, z, 0, bs, bs, bs * 1.15, 0, bc[0], bc[1], bc[2], 0, 0, 0, 0); G.sprite(A.streak, b.x, .6, z + .7, .55 * bs, 2.6, bc[0], bc[1], bc[2], .75, 1, 1); if (b.z < 1.9) G.sprite(A.glow, b.x, .7, -.9, 1.1 * bs, 1.1 * bs, 1, .85, .4, .8, 0, 1); }
+    G.env.time = time; G.env.scroll = rd; G.begin(); camera(dt, rx); world(rd); if (live) drawZones(); const n = crowd(vd, rx); for (const e of S.ents) { const z = e.at - rd; if (z < CFG.spawnZ && z > -7) drawEnt(e, z, dt); } if (S.boss) drawBoss(S.boss, dt);
+    const tier = Math.min(5, Math.floor((S.dmg - 1) / .4)), bc = S.frenzy > 0 ? [1, .55, .12] : [[1, .93, .5], [.55, 1, .6], [.45, .85, 1], [.8, .6, 1], [1, .5, .75], [1, .4, .3]][tier], bs = 1 + tier * .1 + (S.frenzy > 0 ? .45 : 0); if (S.state !== 'win') for (const b of S.bullets) { const z = -(b.z + ex * CFG.gun.bulletSpeed); G.add(M3.bolt, b.x, .72, z, 0, bs, bs, bs * 1.15, 0, bc[0], bc[1], bc[2], 0, 0, 0, 0); G.sprite(A.streak, b.x, .6, z + .7, .55 * bs, 2.6, bc[0], bc[1], bc[2], .75, 1, 1); if (b.z < 1.9) G.sprite(A.glow, b.x, .7, -.9, 1.1 * bs, 1.1 * bs, 1, .85, .4, .8, 0, 1); }
     if (bossFx) { bossFx.t += vd; const b = bossFx, u = b.t / .9; if (u < 1) { const m = { crab: 'bcrab', puffer: 'bpuffer', squid: 'bsquid', angler: 'bangler' }[b.kind], s = (b.kind === 'crab' ? 5.4 : 2.3) * (1 + u * .5) * (u > .6 ? (1 - u) / .4 : 1); G.add(M3[m], b.x + Math.sin(time * 70) * .15, 1.5 + u * 3, b.z, u * 9, s, s, s, u * 2, 1, 1, 1, .5 + Math.sin(time * 50) * .5, 0, 0, 0); if (Math.random() < .5) burst(b.x + rnd(-2, 2), rnd(1, 4), b.z, 4, GOLD, 8, .4); } else bossFx = null; }
     if (S.n > 0 && live) { const s = 1.12 + crowdPop * .5, y = 2.0; G.text(String(S.n), rx, y, -1.5, s, 1, 1, hurtFx > .3 ? .4 : 1, 1, 0, .05); }
     if (S.frenzy > 0) for (let i = 0; i < 2; i++) p({ x: rx + rnd(-1, 1) * crewRadius(n), y: .3, z: rnd(0, 2), vy: rnd(2, 5), s: .5, life: .4, u: A.glow, add: 1, r: 1, gr: rnd(.3, .7), b: .1 });
@@ -1022,7 +1029,7 @@ const Dock = (() => {
   const T = { top: [.2, .64, .98], hor: [.82, .96, 1], sea: [.16, .78, .85], sea2: [.06, .56, .78], light: [1, .97, .88], amb: [.68, .73, .82], fog: .3, curve: .0015 };
   function draw(dt, skin) {
     t += dt; const d = Store.d, A = G.atlas, n = Math.min(6, 1 + d.up.grill), busy = d.raw > 0.5, sp = busy ? (heat > 0 ? 3 : 1) : 0; Object.assign(G.env, T); G.env.time = t; G.env.scroll = 0; G.begin();
-    const dist = 9.4 / (2 * Math.tan(.42) * Math.min(G.aspect, .75)); G.camera(Math.sin(t * .2) * .4, 9.6, dist - 6.2, 0, -4.6, -5.2, .84);
+    const dist = 10.6 / (2 * Math.tan(.42) * Math.min(G.aspect, .75)); G.camera(Math.sin(t * .2) * .4, 10.4, dist - 5.6, 0, -4.2, -7.6, .84);
     for (let i = -7; i < 14; i++) { const l = .94 + ((i * 7 % 5) + 5) % 5 * .02; G.add(M3.box, 0, -.13, -i, 0, 10.6, .26, .94, 0, .94 * l, .79 * l, .55 * l, 0, 0, 0, 0); } for (const s of [-1, 1]) for (let i = 0; i < 5; i++) G.add(M3.cyl, s * 5.3, .1, -i * 4 + 3, 0, .2, 1.8, .2, 0, .62, .42, .28, 0, 0, 0, 0);
     G.add(M3.palm, -9, -1.4, -13, 1, 1.2, 1.2, 1.2, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.light, 10, -1.5, -24, 0, 1.2, 1.2, 1.2, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.boat, 8, -1.4 + Math.sin(t) * .15, -8, .5, 1.1, 1.1, 1.1, Math.sin(t * .8) * .05, 1, 1, 1, 0, 0, 0, 0);
     G.add(M3.counter, 0, 0, -3.4, 0, 1.12, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.awning, 0, 4.3, -9.6, 0, 1.15, 1, 1.1, 0, 1, 1, 1, 0, 0, 0, 0); G.sprite(A.shadow, 0, .02, -3.2, 10, 3, .05, .05, .2, .3, 1);
@@ -1030,8 +1037,8 @@ const Dock = (() => {
     for (let i = 0; i < n; i++) { const [x, z] = gp(i, n), w = Math.sin(t * (busy ? 9 * Math.min(2, sp) : 2) + i * 2); G.add(M3.grill, x, 0, z, 0, 1.15, 1.15, 1.15, 0, 1, 1, 1, busy ? .06 + .06 * Math.sin(t * 14 + i) : 0, 0, 0, 0); G.add(chef, x + .1 * w, Math.abs(w) * .08, z - .95, 3.14, 1.35, 1.35, 1.35, w * .06, 1, 1, 1, 0, 0, 0, 0); G.sprite(A.shadow, x, .02, z - .3, 2.2, 2.2, .05, .05, .2, .28, 1);
       if (busy) { for (let k = 0; k < 2; k++) G.add(M3.fish, x - .35 + k * .7, 1.18 + Math.max(0, Math.sin(t * 5 * Math.min(2, sp) + i + k * 2)) * .5, z, k * .6, .95, .95, .95, Math.max(0, Math.sin(t * 5 * Math.min(2, sp) + i + k * 2)) * 3.14, 1, .95, .9, 0, 0, 0, 0); if (Math.random() < dt * 5 * sp) f({ x: x + (Math.random() - .5), y: 1.5, z, vy: 1.3, life: 1.2, s: .5, s1: 1.4, u: A.puff, col: [1, 1, 1], a: .35 }); } }
     // catch crate on the left
-    const pile = Math.min(28, Math.ceil(Math.sqrt(d.raw) * 2.2)); G.add(M3.crate, -4.05, 0, -5.6, 0, .72, .5, .8, 0, 1, 1, 1, 0, 0, 0, 0); for (let i = 0; i < pile; i++) { const a = i * 2.4, r = .62 * Math.sqrt(1 - (i / 34)); G.add(M3.fish, -4.05 + Math.cos(a) * r * ((i % 3) / 2), 1.02 + Math.floor(i / 6) * .17, -5.6 + Math.sin(a) * r * .6, a, 1, 1, 1, .2, 1, .8 + (i % 4) * .07, .8, 0, 0, 0, 0); }
-    G.text(fmt(d.raw), -4.05, 2.4, -5.4, .8, 1, 1, 1, 1, 0, .03);
+    const pile = Math.min(28, Math.ceil(Math.sqrt(d.raw) * 2.2)); G.add(M3.crate, -3.75, 0, -5.6, 0, .72, .5, .8, 0, 1, 1, 1, 0, 0, 0, 0); for (let i = 0; i < pile; i++) { const a = i * 2.4, r = .62 * Math.sqrt(1 - (i / 34)); G.add(M3.fish, -3.75 + Math.cos(a) * r * ((i % 3) / 2), 1.02 + Math.floor(i / 6) * .17, -5.6 + Math.sin(a) * r * .6, a, 1, 1, 1, .2, 1, .8 + (i % 4) * .07, .8, 0, 0, 0, 0); }
+    G.text(fmt(d.raw), -3.75, 2.4, -5.4, .8, 1, 1, 1, 1, 0, .03);
     // customers
     const per = clamp(4.4 / (1 + d.up.grill * .22), .55, 4) / Math.max(1, sp * .7), want = 5; while (q.length < want) q.push({ x: 6 + q.length * 1.2, z: -1.9, s: Math.random(), out: 0 });
     if (busy) { orderT += dt; if (orderT > per * .45) { orderT = 0; const c = q.shift(); c.out = 1; q.out = q.out || []; q.out.push(c); q.push({ x: 7, z: -1.9, s: Math.random(), out: 0 }); if (owed >= .5) { f({ txt: '+' + fmt(owed), x: c.x, y: 2.4, z: -2.6, vy: 2, life: .9, s: .75, col: [1, .85, .2] }); owed = 0; } for (let i = 0; i < 4; i++) f({ x: c.x, y: 1.5, z: -3, vx: (Math.random() - .5) * 4, vy: 5 + Math.random() * 3, g: -14, life: .8, s: .55, u: A.icoin, col: [1, 1, 1] }); f({ bowl: 1, x: c.x, y: 1.15, z: -3.4, vy: 2.5, vz: 2.6, g: -7, life: .55 }); Snd.coin(); } }
@@ -1049,7 +1056,7 @@ const $ = s => document.querySelector(s), ui = $('#ui'), esc = s => String(s).re
 const num = v => Math.floor(v).toLocaleString('en-US');
 const SV = (b, vb = 64) => `<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="#22304a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`;
 const I = {
-  crew: SV('<circle cx="16" cy="20" r="7" fill="#8a5a3a"/><circle cx="48" cy="20" r="7" fill="#8a5a3a"/><ellipse cx="32" cy="34" rx="22" ry="20" fill="#8a5a3a"/><ellipse cx="32" cy="42" rx="13" ry="9" fill="#f3dcb8" stroke="none"/><circle cx="24" cy="30" r="2" fill="#22304a"/><circle cx="40" cy="30" r="2" fill="#22304a"/><ellipse cx="32" cy="38" rx="4" ry="2.6" fill="#22304a"/>'),
+  crew: SV('<circle cx="10" cy="23" r="5" fill="#7a4a2c"/><circle cx="54" cy="23" r="5" fill="#7a4a2c"/><ellipse cx="32" cy="32" rx="25" ry="20" fill="#a06a42"/><g stroke="none"><ellipse cx="24" cy="40" rx="12" ry="8.500" fill="#fbe7c6"/><ellipse cx="40" cy="40" rx="12" ry="8.500" fill="#fbe7c6"/><circle cx="21" cy="27" r="3.500" fill="#22304a"/><circle cx="43" cy="27" r="3.500" fill="#22304a"/><ellipse cx="32" cy="34" rx="6.500" ry="4.500" fill="#22304a"/></g><path d="m17 39-13-2M17 42 5 46M47 39l13-2M47 42l12 4" stroke-width="2"/>'),
   dmg: SV('<path d="M10 54 40 24" stroke-width="10"/><path d="M10 54 40 24" stroke="#f5a524" stroke-width="4"/><path d="M34 14 56 8 50 30 44 24Z" fill="#dbe6f5"/>'),
   rate: SV('<path d="M37 5 14 36h15l-5 23 26-33H34z" fill="#ffd23c"/>'),
   grill: SV('<rect x="8" y="28" width="48" height="20" rx="6" fill="#46566b"/><path d="M16 48v9M48 48v9"/><path d="M20 20c-4-5 4-7 0-13M32 20c-4-5 4-7 0-13M44 20c-4-5 4-7 0-13" stroke="#f0801f"/>'),
@@ -1070,7 +1077,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const dailySeed = s => { let h = 2166136261; for (const c of 'chowder' + s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) & 0xFFFFF; };
 
 const UI = (() => {
-  let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null;
+  let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null, guard = 0;
   const D = () => Store.d, snap = () => { const u = D().up; return { crew: u.crew, dmg: u.dmg, rate: u.rate }; };
   const adsOK = () => Money.ready(D().runs);
   const canBuy = k => D().up[k] < CFG.up[k].max && D().coins >= upCost(k, D().up[k]);
@@ -1105,7 +1112,7 @@ const UI = (() => {
     let unlocked = ''; if (win && cur.mode === 'level' && !cur.target && cur.level === d.level) { d.level++; d.wins++; if (d.level === 6 && !d.skins.includes('guard')) { d.skins.push('guard'); d.skin = 'guard'; unlocked = 'Lifeguard outfit unlocked!'; } if (d.level > CFG.levels) unlocked = 'Endless Tide unlocked!'; }
     if (cur.target || cur.mode === 'daily') addBoard(cur, d.name || 'YOU', sc, true);
     if (!win && cur.mode === 'level') { S.bestProg = runProgress(S); }
-    Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; results();
+    guard = performance.now() + 280; Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; results();
   }
   function lossLine() {
     if (S.boss) { const p = Math.max(1, Math.ceil(S.boss.hp / S.boss.hp0 * 100)); return [p <= 20 ? 'So close!' : p < 60 ? 'Almost!' : 'Good fight!', `${BOSS_INFO[S.boss.kind].name} had ${p}% health left`]; }
@@ -1113,7 +1120,7 @@ const UI = (() => {
     const p = Math.round(runProgress(S) * 100); return [p > 70 ? 'So close!' : 'Washed out!', `${p}% of the way to the boss`];
   }
   const upName = { crew: 'More otters', dmg: 'Stronger shots', rate: 'Faster fire', grill: 'More grills', recipe: 'Better recipe', net: 'Bigger nets' };
-  const upEff = k => { const l = D().up[k], pc = CFG.up[k].per * 100; return k === 'crew' ? `Start with ${1 + l + 1}` : k === 'grill' ? `Cook ${Math.round(45 / (1 + l * .45))}% faster` : `+${Math.round(k === 'recipe' ? 22 / (1 + l * .22) : k === 'net' ? 12 / (1 + l * .12) : k === 'dmg' ? 13 / (1 + l * .13) : 9 / (1 + l * .09))}% ${k === 'dmg' ? 'damage' : k === 'rate' ? 'speed' : k === 'recipe' ? 'coins' : 'catch'}`; };
+  const upEff = k => { const l = D().up[k], pc = CFG.up[k].per * 100; return k === 'crew' ? `Start with ${1 + l + 1}` : k === 'grill' ? `+${Math.round(45 / (1 + l * .45))}% cooking` : `+${Math.round(k === 'recipe' ? 22 / (1 + l * .22) : k === 'net' ? 12 / (1 + l * .12) : k === 'dmg' ? 13 / (1 + l * .13) : 9 / (1 + l * .09))}% ${k === 'dmg' ? 'damage' : k === 'rate' ? 'speed' : k === 'recipe' ? 'coins' : 'catch'}`; };
   const upCard = (k, free) => { const l = D().up[k], c = upCost(k, l), mx = l >= CFG.up[k].max; return `<button class="up ${free ? 'free can' : ''}" data-a="${free ? 'freeup' : 'buy'}" data-k="${k}"><span style="display:contents">${I[k].replace('<svg', '<svg class="k"')}</span><span>${upName[k]}</span><em>${mx ? 'Max' : upEff(k)}</em><span class="c">${mx ? 'MAX' : free ? I.play + 'Free' : I.coin + num(c)}</span><span class="f"><i></i></span></button>`; };
   function results() {
     const r = res, [h, sub] = r.win ? [cur.mode === 'level' ? 'Pier cleared!' : 'Challenge cleared!', r.unlocked || (r.isBest && r.best ? 'New best score!' : `${S.n} otters made it`)] : lossLine();
@@ -1130,12 +1137,12 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
     const c = $('#coins'); if (c) c.textContent = num(D().coins);
     ui.querySelectorAll('.up').forEach(b => { if (b.classList.contains('free')) return; const k = b.dataset.k, l = D().up[k], cost = upCost(k, l), can = canBuy(k); b.classList.toggle('can', can); const i = b.querySelector('.f i'); if (i) i.style.transform = `scaleX(${l >= CFG.up[k].max ? 1 : Math.min(1, D().coins / cost)})`; });
     const n = $('#next'); if (n) { const k = ['crew', 'dmg', 'rate'].filter(k => D().up[k] < CFG.up[k].max).sort((a, b) => upCost(a, D().up[a]) - upCost(b, D().up[b]))[0]; const need = k ? upCost(k, D().up[k]) - D().coins : 0; n.textContent = !k ? 'Squad fully upgraded' : need <= 0 ? 'Upgrade ready!' : D().raw >= 1 ? `Cooking your catch: ${num(D().raw)} left` : `${num(Math.ceil(need))} coins to next upgrade`; }
-    const q = $('#rawn'); if (q) q.textContent = D().raw >= 1 ? `${Dock.dish()} · ${(Dock.rate()).toFixed(1)} a second` : 'Grill is empty. Go catch more!';
+    const q = $('#rawn'); if (q) q.textContent = D().raw >= 1 ? `${Dock.dish()} · ${(Dock.rate()).toFixed(0)} a second · tap to cook faster` : 'Grill is empty. Go catch more!';
   }
   // ---- dock
   function dock() {
     const free = adsOK() && D().runs - D().freeRun >= CFG.freeUpgradeEvery ? ['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].filter(k => D().up[k] < CFG.up[k].max).sort((a, b) => upCost(a, D().up[a]) - upCost(b, D().up[b]))[0] : null;
-    scr = 'dock'; Snd.setMode(0); ui.innerHTML = `<div class="tl"><button class="rnd" data-a="home" aria-label="Back">${I.back}</button></div><div class="tr"><span class="pill" style="font-size:24px">${I.coin}<span id="coins"></span></span></div><div class="out" style="left:0;right:0;top:calc(var(--st) + 66px);text-align:center;font-size:20px;-webkit-text-stroke-width:5px"><span id="rawn"></span></div><div class="sheet" style="animation:none"><div class="ups">${['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].map(k => upCard(k, k === free)).join('')}</div><button class="btn go" data-a="play">${allDone() ? 'Endless Tide' : 'Play Pier ' + D().level}</button></div>`; live();
+    scr = 'dock'; Snd.setMode(0); ui.innerHTML = `<div class="tl"><button class="rnd" data-a="home" aria-label="Back">${I.back}</button></div><div class="tr"><span class="pill" style="font-size:24px">${I.coin}<span id="coins"></span></span></div><div class="sheet" style="animation:none"><p class="sub"><span id="rawn"></span></p><div class="ups">${['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].map(k => upCard(k, k === free)).join('')}</div><button class="btn go" data-a="play">${allDone() ? 'Endless Tide' : 'Play Pier ' + D().level}</button></div>`; live();
   }
   function buy(k, free) { const d = D(); if (d.up[k] >= CFG.up[k].max) return; if (!free) { if (!canBuy(k)) { Snd.no(); toast(`${num(Math.ceil(upCost(k, d.up[k]) - d.coins))} more coins needed`); return; } d.coins -= upCost(k, d.up[k]); } else d.freeRun = d.runs; d.up[k]++; Snd.buy(); Store.save(); if (scr === 'dock') dock(); else if (scr === 'over') { const b = ui.querySelector(`.up[data-k="${k}"]`); if (b) b.outerHTML = upCard(k); live(); } }
   // ---- friends
@@ -1154,7 +1161,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   // ---- shop
   function shop() {
     scr = 'menu'; const d = D(), P = Money.products, it = (ic, n, s, b) => `<div class="item">${ic}<div>${n}<small>${s}</small></div>${b}</div>`, pb = (sku, own) => own ? '<span class="sub">Owned</span>' : `<button class="btn gold" data-a="sku" data-k="${sku}">${P[sku].price}</button>`;
-    const sk = (id, how) => { const own = d.skins.includes(id), pic = I.crew.replace(/#8a5a3a/g, SKINS[id].shirt); return it(pic, SKINS[id].name, own ? 'Looks only' : how, own ? `<button class="btn ${d.skin === id ? 'pale' : ''}" data-a="wear" data-k="${id}">${d.skin === id ? 'Wearing' : 'Wear'}</button>` : id === 'pirate' || id === 'gold' ? pb(id, false) : '<span class="sub">Locked</span>'); };
+    const sk = (id, how) => { const own = d.skins.includes(id), pic = I.crew.replace(/#a06a42/g, SKINS[id].shirt); return it(pic, SKINS[id].name, own ? 'Looks only' : how, own ? `<button class="btn ${d.skin === id ? 'pale' : ''}" data-a="wear" data-k="${id}">${d.skin === id ? 'Wearing' : 'Wear'}</button>` : id === 'pirate' || id === 'gold' ? pb(id, false) : '<span class="sub">Locked</span>'); };
     ui.innerHTML = `<div class="shade" data-a="home"></div><div class="sheet" style="height:84%"><button class="rnd x" data-a="home" aria-label="Close">${I.close}</button><h2>Shop</h2><p class="sub">Demo shop. Nothing here charges you.</p><div class="scroll">${it(I.dock, P.starter.name, P.starter.desc, pb('starter', d.starter))}${it(I.rate, P.noads.name, P.noads.desc, pb('noads', d.noAds))}${sk('sailor', '')}${sk('guard', 'Clear pier 5 to unlock')}${sk('chef', 'Comes in the Starter Crate')}${sk('pirate', 'Looks only, no power')}${sk('gold', 'Looks only, no power')}</div></div>`;
   }
   // ---- demo ad and demo purchase (what the Money provider calls)
@@ -1174,7 +1181,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
     async send() { addBoard(cur, D().name || 'YOU', res.sc, true); const r = await Share.send(shareData.text, shareData.url), m = $('#cmsg'); if (m) m.textContent = r === 'shared' ? 'Sent!' : r === 'copied' ? 'Copied. Paste it to your friend.' : r === 'manual' ? 'Press and hold the code to copy it.' : 'They play the same level with the same power.'; if (r === 'copied') toast('Copied!'); },
     async sku(b) { if (await Money.buy(b.dataset.k)) { Snd.buy(); shop(); toast('Demo purchase added'); } }, wear(b) { D().skin = b.dataset.k; Store.save(); shop(); },
   };
-  ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; Snd.init(); if (!['buy', 'usecode'].includes(b.dataset.a)) Snd.tap(); ACT[b.dataset.a](b); });
+  ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || performance.now() < guard) return; Snd.init(); if (!['buy', 'usecode'].includes(b.dataset.a)) Snd.tap(); ACT[b.dataset.a](b); });
 
   // ---- steering: drag anywhere, relative to where the thumb landed
   const cv = $('#c'), gain = () => CFG.road * 2 * 1.42 / Math.min(cv.clientWidth, 520);
@@ -1189,7 +1196,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   addEventListener('resize', () => GLR.resize()); addEventListener('orientationchange', () => setTimeout(() => GLR.resize(), 200));
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && scr !== 'run') useCode(h); });
 
-  View.onEvent = e => { if (e.k === 'boss') tip(BOSS_INFO[e.kind].name + '!'); if (e.k === 'bossland') tip(BOSS_INFO[S.boss.kind].tip); if (e.k === 'bossdie' && S.mode === 'endless') tip('The tide rises!'); };
+  View.onEvent = e => { if (e.k === 'boss') tip(BOSS_INFO[e.kind].name + '!'); if (e.k === 'bossland' && S.boss) tip(BOSS_INFO[S.boss.kind].tip); if (e.k === 'bossdie' && S.mode === 'endless') tip('The tide rises!'); };
   function hudTick(dt) {
     const h = hudC, set = (id, v) => { if (h[id] !== v) { h[id] = v; const e = $(id); if (e) e.textContent = v; } }; set('#sc', num(S.score)); set('#ca', num(S.catch)); const b = S.boss, f = b ? clamp(b.hp / b.hp0, 0, 1) : runProgress(S); const pr = $('#prog'); if (pr) { const q = Math.round(f * 200); if (h.f !== q) { h.f = q; pr.firstChild.style.transform = `scaleX(${f})`; } if (h.b !== !!b) { h.b = !!b; pr.classList.toggle('boss', !!b); } set('#prog b', b ? BOSS_INFO[b.kind].name : S.mode === 'endless' ? `Wave ${S.stage + 1}` : runName(cur)); }
     const t = targetScore(); if (t && !passed && S.score > t) { passed = true; const e = $('#target'); if (e) { e.classList.add('beat'); e.textContent = cur.target ? `You passed ${cur.target.name}!` : 'New best!'; } tip('In the lead!'); Snd.power(); }

@@ -20,14 +20,14 @@ class Builder {
 }
 const M3 = {};
 function buildOtter(name, skin, max) {
-  const B = new Builder(), fur = skin.fur || '#8a5a3a', cream = '#f3dcb8', dark = skin.dark || '#5f3b26', shirt = skin.shirt;
-  B.ball({ p: [0, .4, 0], s: [.27, .32, .24], c: fur }).ball({ p: [0, .42, -.015], s: [.285, .22, .255], c: shirt }).ball({ p: [0, .36, -.13], s: [.17, .2, .13], c: cream }, 6, 4);
-  B.ball({ p: [0, .84, -.03], s: [.26, .22, .24], c: fur }).ball({ p: [0, .78, -.2], s: [.15, .1, .11], c: cream }, 6, 4).ball({ p: [0, .82, -.31], s: [.045, .035, .03], c: '#2a1c18' }, 5, 3);
+  const B = new Builder(), fur = skin.fur || '#a06a42', cream = '#f3dcb8', dark = skin.dark || '#6e4429', shirt = skin.shirt;
+  B.ball({ p: [0, .4, 0], s: [.27, .32, .24], c: fur }).ball({ p: [0, .42, -.015], s: [.315, .25, .285], c: shirt }).ball({ p: [0, .36, -.13], s: [.17, .2, .13], c: cream }, 6, 4);
+  B.ball({ p: [0, .84, -.03], s: [.28, .21, .24], c: fur }).ball({ p: [0, .77, -.17], s: [.21, .12, .13], c: cream }, 8, 4).ball({ p: [0, .82, -.31], s: [.045, .035, .03], c: '#2a1c18' }, 5, 3);
   for (const s of [-1, 1]) {
-    B.ball({ p: [s * .22, .97, .02], s: [.075, .075, .05], c: dark }, 5, 3).ball({ p: [s * .1, .89, -.235], s: [.035, .045, .025], c: '#1d1414' }, 5, 3);
+    B.ball({ p: [s * .25, .92, .02], s: [.06, .06, .05], c: dark }, 5, 3).ball({ p: [s * .1, .89, -.235], s: [.035, .045, .025], c: '#1d1414' }, 5, 3);
     B.ball({ p: [s * .13, .07, -.03], s: [.1, .07, .15], c: dark, sw: s }, 6, 3).ball({ p: [s * .25, .45, -.14], s: [.07, .08, .17], r: [.3, s * -.5, 0], c: fur }, 5, 3);
   }
-  B.ball({ p: [0, .17, .34], s: [.1, .07, .27], r: [-.35, 0, 0], c: dark }, 6, 4);
+  B.ball({ p: [0, .2, .4], s: [.12, .08, .34], r: [-.45, 0, 0], c: dark }, 6, 4);
   // harpoon gun
   B.cyl({ p: [.12, .5, -.42], s: [.055, .62, .055], r: [1.5708, 0, 0], c: skin.gun || '#f5a524' }, 6).cyl({ p: [.12, .5, -.76], s: [.075, .1, .075], r: [1.5708, 0, 0], c: '#3b4a5a' }, 6);
   const h = skin.hat;
@@ -124,7 +124,7 @@ function buildAtlas() {
   const O = '#22304a';
   const ic = (n, f) => cell(n, 128, 128, () => { x.lineJoin = x.lineCap = 'round'; x.strokeStyle = O; x.lineWidth = 9; f(); });
   const fs = () => { x.stroke(); x.fill(); };
-  ic('iotter', () => { x.fillStyle = '#8a5a3a'; for (const s of [30, 98]) { x.beginPath(); x.arc(s, 40, 14, 0, 7); fs(); } x.beginPath(); x.ellipse(64, 68, 44, 40, 0, 0, 7); fs(); x.fillStyle = '#f3dcb8'; x.beginPath(); x.ellipse(64, 84, 28, 20, 0, 0, 7); x.fill(); x.fillStyle = '#22304a'; for (const s of [46, 82]) { x.beginPath(); x.arc(s, 62, 6, 0, 7); x.fill(); } x.beginPath(); x.ellipse(64, 76, 9, 6, 0, 0, 7); x.fill(); });
+  ic('iotter', () => { x.fillStyle = '#7a4a2c'; for (const s of [20, 108]) { x.beginPath(); x.arc(s, 46, 10, 0, 7); fs(); } x.fillStyle = '#a06a42'; x.beginPath(); x.ellipse(64, 64, 50, 40, 0, 0, 7); fs(); x.fillStyle = '#fbe7c6'; x.beginPath(); x.ellipse(47, 80, 24, 17, 0, 0, 7); x.ellipse(81, 80, 24, 17, 0, 0, 7); x.fill(); x.fillStyle = O; for (const s of [42, 86]) { x.beginPath(); x.arc(s, 54, 7, 0, 7); x.fill(); } x.beginPath(); x.ellipse(64, 68, 13, 9, 0, 0, 7); x.fill(); x.lineWidth = 4; for (const s of [-1, 1]) for (const d of [-5, 4]) { x.beginPath(); x.moveTo(64 + s * 30, 80 + d * .5); x.lineTo(64 + s * 56, 80 + d * 2.2); x.stroke(); } });
   ic('irate', () => { x.fillStyle = '#ffd23c'; x.beginPath(); x.moveTo(74, 10); x.lineTo(30, 72); x.lineTo(58, 72); x.lineTo(48, 118); x.lineTo(98, 50); x.lineTo(68, 50); x.closePath(); fs(); });
   ic('isauce', () => { x.fillStyle = '#ff5a1f'; x.beginPath(); x.moveTo(64, 8); x.bezierCurveTo(74, 40, 108, 52, 102, 86); x.bezierCurveTo(98, 112, 80, 120, 64, 120); x.bezierCurveTo(44, 120, 24, 108, 26, 82); x.bezierCurveTo(28, 62, 44, 60, 44, 40); x.bezierCurveTo(56, 44, 66, 30, 64, 8); fs(); x.fillStyle = '#ffd23c'; x.beginPath(); x.ellipse(64, 94, 17, 20, 0, 0, 7); x.fill(); });
   ic('ifish', () => { x.fillStyle = '#ff8a4c'; x.beginPath(); x.moveTo(30, 64); x.lineTo(8, 40); x.lineTo(8, 88); x.closePath(); fs(); x.beginPath(); x.ellipse(70, 64, 46, 29, 0, 0, 7); fs(); x.fillStyle = '#fff'; x.beginPath(); x.arc(94, 56, 9, 0, 7); x.fill(); x.fillStyle = O; x.beginPath(); x.arc(96, 56, 5, 0, 7); x.fill(); });
