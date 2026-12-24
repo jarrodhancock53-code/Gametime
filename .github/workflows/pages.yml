@@ -24,7 +24,7 @@ jobs:
       - name: Build
         run: node build.mjs
       - name: Collect
-        run: mkdir -p _site && cp index.html _site/
+        run: mkdir -p _site && cp index.html privacy.html _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
       - id: deployment

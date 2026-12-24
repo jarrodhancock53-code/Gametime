@@ -209,7 +209,7 @@ function simStep(S) {
   // bullets
   const B = S.bullets, sp = G.bulletSpeed * dt, bo = S.boss;
   const act = S.act; act.length = 0;
-  for (const e of S.ents) if (!e.dead && e.k !== 'fish' && !(e.k === 'gate' && e.g === 'mul') && e.at - S.dist < G.range + 2) act.push(e);
+  for (const e of S.ents) if (!e.dead && e.k !== 'fish' && e.at - S.dist < G.range + 2) act.push(e);
   for (let i = 0; i < B.length; i++) {
     const b = B[i], z0 = b.z; b.z += sp;
     let best = null, bz = 1e9;
@@ -220,7 +220,9 @@ function simStep(S) {
       if (z + 0.4 >= z0 - 0.35 && z - 0.35 <= b.z && z < bz && z > 0.2 && Math.abs(b.x - e.x) < hw) {  best = e; bz = z; }
     }
     if (best) {
-      if (best.k === 'gate') { if (best.v < best.max) { best.v = Math.min(best.max, best.v + b.d / best.per); } best.hitT = S.t; ev.push({ k: 'ghit', x: b.x, z: bz, e: best }); }
+      // x gates are locked: shots bounce off and the number never moves
+      if (best.g === 'mul') { best.pingT = S.t; ev.push({ k: 'ping', x: b.x, z: bz, e: best }); }
+      else if (best.k === 'gate') { if (best.v < best.max) { best.v = Math.min(best.max, best.v + b.d / best.per); } best.hitT = S.t; ev.push({ k: 'ghit', x: b.x, z: bz, e: best }); }
       else { hurt(best, b.d, bz); ev.push({ k: 'hit', x: b.x, z: bz, d: b.d, e: best }); }
       b.dead = true;
     } else if (bo && bo.on && b.z > bo.z - bo.r * 0.6 && z0 < bo.z + 1 && Math.abs(b.x - bo.x) < bo.r) {

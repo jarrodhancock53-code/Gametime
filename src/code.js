@@ -13,7 +13,8 @@ function encodeCode(c) {
   return s.match(/.{1,5}/g).join('-');
 }
 function decodeCode(str) {
-  let s = String(str || '').toUpperCase(); const h = s.lastIndexOf('#'); if (h >= 0) s = s.slice(h + 1);
+  let s = String(str || '').toUpperCase(); const whole = s.match(/(?:[0-9A-Z]{5}-){3,4}[0-9A-Z]{1,5}/); if (whole) s = whole[0]; // a whole pasted message works too
+  const h = s.lastIndexOf('#'); if (h >= 0) s = s.slice(h + 1);
   s = s.replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); if (s.length < 16 || s.length > 25) return null;
   const b = []; for (const c of s) { const v = ALPH.indexOf(c); if (v < 0) return null; for (let i = 4; i >= 0; i--) b.push((v >> i) & 1); }
   let p = 0; const get = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + (b[p++] || 0); return v; };

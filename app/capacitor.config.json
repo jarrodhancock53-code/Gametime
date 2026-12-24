@@ -1,0 +1,8 @@
+{
+  "appId": "com.holychowder.game",
+  "appName": "Holy Chowder",
+  "webDir": "www",
+  "backgroundColor": "#2e9ef7",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "server": { "androidScheme": "https" }
+}

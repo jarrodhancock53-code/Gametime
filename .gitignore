@@ -1,2 +1,8 @@
 node_modules/
 _site/
+app/www/
+app/build/
+*.jks
+*.keystore
+*.p8
+shots/

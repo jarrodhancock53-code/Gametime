@@ -34,6 +34,7 @@ const Snd = (() => {
     fish() { if (ok('fi', 0.04)) { const t = ac.currentTime; fc = t - fT < 0.6 ? Math.min(9, fc + 1) : 0; fT = t; pluck(79 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][fc], 0.13, 0, out, 0.14); } },
     smash() { if (ok('cr', 0.05)) { hiss(900, 160, 0.26, 0.5, 0.7); tone(190, 50, 0.22, 0.4, 'triangle'); } }, boom() { if (ok('bo', 0.08)) { hiss(700, 60, 0.6, 0.8, 0.5, 'lowpass'); tone(110, 28, 0.5, 0.7); } },
     gate(good) { if (ok('g', 0.1)) { if (good) [0, 4, 7, 12].forEach((n, i) => pluck(72 + n, 0.22, i * 0.05)); else { tone(260, 90, 0.35, 0.25, 'sawtooth'); tone(200, 70, 0.35, 0.2, 'square', 0.06); } } },
+    ping() { if (ok('pg', 0.09)) { tone(2300, 1900, 0.09, 0.05, 'triangle'); tone(3450, 3000, 0.05, 0.025, 'sine'); } },
     tick(p) { if (ok('t', 0.05)) tone(700 + p * 700, 760 + p * 760, 0.05, 0.07, 'sine'); }, power() { if (ok('p', 0.1)) { [0, 7, 12, 16].forEach((n, i) => pluck(69 + n, 0.2, i * 0.045)); hiss(500, 5000, 0.3, 0.12); } },
     frenzy() { if (ok('f', 0.2)) { hiss(300, 4500, 0.5, 0.35); [0, 5, 9, 12, 17].forEach((n, i) => pluck(67 + n, 0.22, i * 0.05)); } }, hurt() { if (ok('h', 0.09)) { tone(420, 130, 0.16, 0.24, 'square'); hiss(900, 300, 0.1, 0.2); } },
     warn() { if (ok('w', 0.2)) { tone(520, 520, 0.1, 0.16, 'square'); tone(520, 520, 0.1, 0.16, 'square', 0.16); } }, slam() { if (ok('sl', 0.08)) { tone(130, 32, 0.4, 0.85); hiss(500, 80, 0.32, 0.6, 0.6, 'lowpass'); } },

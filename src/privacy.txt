@@ -1,0 +1,14 @@
+Holy Chowder does not collect any personal information.
+# What stays on your phone
+Your progress, scores, settings and the name you type for challenges are saved on your phone. We never receive them. Your phone's own backup (iCloud or Google) may include them if you have backups turned on.
+# Sharing
+A challenge code holds the level, your upgrade levels, your score and the name you typed. It only leaves your phone if you choose to send it to someone.
+# What we do not use
+No ads, no purchases, no analytics, no tracking and no accounts. The app does not ask for your location, contacts, camera or microphone.
+# Children
+Because nothing is collected, nothing is collected from children either.
+# Deleting your data
+Delete the app and your saved progress on the phone goes with it.
+# Questions
+Open an issue at github.com/jarrodhancock53-code/Gametime/issues. Issues are public, so please leave out personal details.
+Last updated: December 24, 2026

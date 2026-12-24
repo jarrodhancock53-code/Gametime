@@ -2,6 +2,8 @@
 const CFG = {
   name: 'Holy Chowder',
   shareUrl: '',            // filled by the build: where the game lives when it cannot know its own address
+  app: false,              // the build sets this to true for the Android and iPhone apps
+  privacy: '',             // filled by the build from src/privacy.txt
   step: 1 / 60,
   road: 4.5,               // half width of the boardwalk
   speed: 7.6,              // scroll speed
