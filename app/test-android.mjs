@@ -10,18 +10,20 @@ async function launch() {
   while (Date.now() - t < 60000) { try { const pid = sh(`adb shell pidof ${PK}`).trim(); sh(`adb forward tcp:9222 localabstract:webview_devtools_remote_${pid}`); const l = await (await fetch('http://127.0.0.1:9222/json')).json(), p = l.find(p => /localhost/.test(p.url)); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { wait.get(d.id)?.(d); wait.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errs.push(JSON.stringify(d.params).slice(0, 300)); }; ws.send(JSON.stringify({ id: ++id, method: 'Runtime.enable' })); break; } } catch (e) {} await w(500); }
   if (!await until('!!(window.__game && __game.ui.S)', 40000)) throw new Error('game never started');
 }
-const tap = async sel => { const p = await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); sh(`adb shell input tap ${p.map(Math.round).join(' ')}`); await w(900); };
+let offY = 0; // height of the strip above the game on old WebViews
+const tap = async sel => { const p = await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); p[1] += offY; sh(`adb shell input tap ${p.map(Math.round).join(' ')}`); await w(900); };
 const back = async () => { sh('adb shell input keyevent 4'); await w(1200); }, top = () => sh('adb shell dumpsys activity activities').split('\n').filter(l => /ResumedActivity/.test(l)).join(' ');
 
 try {
   sh('adb shell settings put global hide_error_dialogs 1'); await launch(); await w(6000); shot('1-first-run');
   const [PW, PH] = sh('adb shell wm size').match(/(\d+)x(\d+)\s*$/).slice(1).map(Number);
   const focus = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0], note = /ImmersiveModeConfirmation/.test(focus()); console.log('window in front:', focus());
-  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", (await ev('__game.ui.S.t')) === a, a + ' -> ' + await ev('__game.ui.S.t') + ' focus ' + await ev('document.hasFocus()') + ' ' + focus()); sh(`adb shell input tap ${.857 * PW | 0} ${.264 * PH | 0}`); await w(1500); ok('and goes on after Got it', await ev('__game.ui.S.t') > a, focus()); }
+  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", (await ev('__game.ui.S.t')) === a, a + ' -> ' + await ev('__game.ui.S.t') + ' covered ' + await ev('window.HolyWindow && HolyWindow.isCovered()') + ' ' + focus()); sh(`adb shell input tap ${.857 * PW | 0} ${.264 * PH | 0}`); await w(1500); ok('and goes on after Got it', await ev('__game.ui.S.t') > a, focus()); }
   ok('runs as a native app', await ev('__game.Native.on && __game.CFG.app')); ok('first launch starts a run', await ev("__game.ui.scr === 'run'"));
   ok('draws with WebGL 2', await ev("!!document.querySelector('#c').getContext('webgl2')")); const [W, H] = await ev('[innerWidth * devicePixelRatio, innerHeight * devicePixelRatio]');
   const wv = +(await ev("(navigator.userAgent.match(/Chrome\\/(\\d+)/) || [])[1]"));
   // before WebView 140 Capacitor keeps the page below the camera cutout; the strip above is painted sky blue
+  offY = Math.max(0, PH - Math.round(H));
   ok('fills the screen', Math.abs(W - PW) < 4 && H > PH * (wv >= 140 ? .995 : .93), `${Math.round(W)}x${Math.round(H)} of ${PW}x${PH}, WebView ${wv}`); console.log('insets', await ev("getComputedStyle(document.documentElement).getPropertyValue('--st') + ' | ' + document.querySelector('#hud').getBoundingClientRect().top"));
   const x0 = await ev('__game.ui.S.x'); sh(`adb shell input swipe ${W * .5 | 0} ${H * .8 | 0} ${W * .75 | 0} ${H * .8 | 0} 400`); await w(400); const x1 = await ev('__game.ui.S.x'); ok('a real swipe steers', x1 > x0 + .5, `${x0.toFixed(2)} -> ${x1.toFixed(2)}`); ok('sound starts on touch', await ev("__game.Snd.state === 'running'"));
   ok('vibration call accepted', await ev("Promise.resolve(Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' })).then(() => true)"));

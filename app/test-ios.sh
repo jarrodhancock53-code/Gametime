@@ -8,11 +8,21 @@ xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b > /dev/null; xcrun s
 xcrun simctl launch "$DEV" $ID; ok $? "launches"; for i in 1 2 3; do sleep 8; xcrun simctl io "$DEV" screenshot shots/ios-$i.png; done
 xcrun simctl spawn "$DEV" launchctl list | grep -q $ID; ok $? "still running after 24 seconds"
 xcrun simctl launch "$DEV" com.apple.Preferences; sleep 5
-DATA=$(xcrun simctl get_app_container "$DEV" $ID data); saved() { plutil -convert xml1 -o - "$DATA/Library/Preferences/$ID.plist" 2>/dev/null; }
-saved | grep -q 'holychowder.v1'; ok $? "saves natively when you leave the app"
-# wipe the web copy, plant a known save natively, reopen: the game must pick it up
-xcrun simctl terminate "$DEV" $ID; sleep 1; rm -rf "$DATA/Library/WebKit"
-xcrun simctl spawn "$DEV" defaults write $ID CapacitorStorage.holychowder.v1 -string '{"v":1,"coins":4321,"level":4,"runs":5,"last":4102444800000,"skins":["sailor","guard"],"skin":"guard"}'
-xcrun simctl launch "$DEV" $ID; sleep 9; xcrun simctl io "$DEV" screenshot shots/ios-4-restored.png
-xcrun simctl launch "$DEV" com.apple.Preferences; sleep 5; xcrun simctl spawn "$DEV" defaults read $ID | grep -oE 'coins[^,]{0,12}' ; xcrun simctl spawn "$DEV" defaults read $ID | grep -qE 'coins[^0-9]{1,4}4321.*level[^0-9]{1,4}4'; ok $? "progress survives losing web storage"
+DATA=$(xcrun simctl get_app_container "$DEV" $ID data)
+# prints one field of the save the app itself wrote natively, or "none"
+field() { python3 - "$DATA/Library/Preferences/$ID.plist" "$1" <<'PY'
+import json, plistlib, sys
+try: print(json.loads(plistlib.load(open(sys.argv[1], 'rb'))['CapacitorStorage.holychowder.v1'])[sys.argv[2]])
+except Exception as e: print('none')
+PY
+}
+R1=$(field runs); C1=$(field coins); L1=$(field last); echo "native save: runs $R1, coins $C1, saved at $L1"
+[ "$R1" = 1 ]; ok $? "the finished run is saved natively"
+# Delete the web copy for real, reopen, leave again. A lost save would come back as 0 runs.
+xcrun simctl terminate "$DEV" $ID; sleep 2
+echo "web storage files before: $(find "$DATA" -path '*LocalStorage*' -type f | wc -l)"; rm -rf "$DATA/Library/WebKit" "$DATA/Library/Caches"; N=$(find "$DATA" -path '*LocalStorage*' -type f | wc -l); [ "$N" -eq 0 ]; ok $? "web copy deleted"
+xcrun simctl launch "$DEV" $ID; sleep 10; xcrun simctl io "$DEV" screenshot shots/ios-4-restored.png
+xcrun simctl launch "$DEV" com.apple.Preferences; sleep 6
+R2=$(field runs); C2=$(field coins); L2=$(field last); echo "after reopening: runs $R2, coins $C2, saved at $L2"
+[ "$R2" = 1 ] && [ "$L2" != "$L1" ]; ok $? "progress survives losing web storage"
 exit $F

@@ -3,9 +3,11 @@
 const Native = (() => {
   const C = () => window.Capacitor, on = !!(CFG.app && C() && C().isNativePlatform && C().isNativePlatform()), plug = n => C().Plugins[n];
   let lastHit = 0; const quiet = q => { try { if (q && q.catch) q.catch(() => {}); } catch (e) {} };
-  // Android can cover the game with its own window (the one-time "Viewing full screen" notice). The run holds still until the game is in front again or touched.
-  let front = true; if (on && C().getPlatform() === 'android') { front = document.hasFocus(); addEventListener('blur', () => { front = false; }); addEventListener('focus', () => { front = true; }); document.addEventListener('pointerdown', () => { front = true; }, true); }
-  return { on, plug, get front() { return front; },
+  // Android can cover the game with its own window (the one-time "Viewing full screen" notice). Web pages are not told, so MainActivity.java reports it.
+  // The run holds still while covered. A touch on the game always releases it, so a wrong report can never freeze a run.
+  let touched = false; if (on) document.addEventListener('pointerdown', () => { touched = true; }, true);
+  const front = () => { if (!on || !window.HolyWindow) return true; if (!window.HolyWindow.isCovered()) { touched = false; return true; } return touched; };
+  return { on, plug, get front() { return front(); },
     buzz(style, gap = 60) { if (!on || Store.d.noBuzz) return; const t = performance.now(); if (t - lastHit < gap) return; lastHit = t; try { quiet(plug('Haptics').impact({ style })); } catch (e) {} },
     async load(k) { if (!on) return null; try { return (await plug('Preferences').get({ key: k })).value; } catch (e) { return null; } },
     store(k, v) { if (on) try { quiet(plug('Preferences').set({ key: k, value: v })); } catch (e) {} },
