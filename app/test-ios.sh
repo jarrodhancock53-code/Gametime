@@ -22,7 +22,8 @@ R1=$(field runs); C1=$(field coins); L1=$(field last); echo "native save: runs $
 xcrun simctl terminate "$DEV" $ID; sleep 2
 echo "web storage files before: $(find "$DATA" -path '*LocalStorage*' -type f | wc -l)"; rm -rf "$DATA/Library/WebKit" "$DATA/Library/Caches"; N=$(find "$DATA" -path '*LocalStorage*' -type f | wc -l); [ "$N" -eq 0 ]; ok $? "web copy deleted"
 xcrun simctl launch "$DEV" $ID; sleep 10; xcrun simctl io "$DEV" screenshot shots/ios-4-restored.png
-xcrun simctl launch "$DEV" com.apple.Preferences; sleep 6
+xcrun simctl launch "$DEV" com.apple.Preferences
+for i in $(seq 15); do sleep 3; [ "$(field last)" != "$L1" ] && break; done # saving on the way out takes a while on a slow simulator
 R2=$(field runs); C2=$(field coins); L2=$(field last); echo "after reopening: runs $R2, coins $C2, saved at $L2"
 [ "$R2" = 1 ] && [ "$L2" != "$L1" ]; ok $? "progress survives losing web storage"
 exit $F
