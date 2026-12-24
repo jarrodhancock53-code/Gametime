@@ -15,7 +15,7 @@ Newest at the bottom. Each line is a call I made without asking.
 11. **Losing keeps everything you caught.** Every run moves an upgrade forward.
 12. **Fire is a steady stream**, not volleys. Volleys looked like pulses and hid the growth.
 13. **Fish trails between gates** fill the dead air and tempt you off the better lane.
-14. **Red gates are a gamble.** Bots showed "always take the red gate" was as good as thinking, so they now need more shooting and are guarded half the time.
+14. **Red gates are a gamble.** Bots showed "always take the red gate" was as good as thinking, so they now need more shooting and are guarded half the time. Result: no fixed habit beats judging each gate (78% wins), but always-red (77%), always-safe (76%) and always-otters (74%) are close. Always fire rate wins 39%, always the worst pick 10%.
 15. **Pier layouts are picked by bots** from 28 candidates each, to match a target win rate.
 16. **Pier 1 is close to unloseable** on purpose. Pressure starts at pier 3.
 17. **Boss attacks only take the part of the crowd they touch.** A half dodge is half the loss.
@@ -28,4 +28,4 @@ Newest at the bottom. Each line is a call I made without asking.
 ## Three stranger rounds
 **Round 1:** shots invisible on pale wood; waves too thin; empty stretches; first boss died in 3 seconds; crate rewards too small to read. All fixed.
 **Round 2:** loss text cut off on short phones; dock customers hidden; plain deck; crowd milestones passed silently; no first-time hints. All fixed.
-**Round 3:** one gate strategy always won; first run could be lost; piers 10-11 were a wall; hint text covered the gates; text could blur on iPhone graphics chips. Fixed; the last one can only be confirmed on a phone.
+**Round 3:** always taking red gates was too good; first run could be lost; piers 10-11 were a wall; hint text covered the gates; text could blur on iPhone graphics chips. Improved or fixed; the last one can only be confirmed on a phone.
