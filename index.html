@@ -1028,6 +1028,26 @@ const Store = (() => {
     async hydrate() { const s = await Native.load(KEY); if (s) try { if (!d.last || JSON.parse(s).last > d.last) read(s); } catch (e) {} }, wipe() { d = fresh(); this.save(); } };
 })();
 
+// Real ads and play measurement in the apps (app/plugins/holy). Does nothing in a browser.
+const Ads = (() => {
+  let ad = 'none', choices = false, stats = false, wanted = false; const H = () => Native.plug('Holy'), take = s => { if (s) { ad = s.ad; choices = s.choices; stats = s.stats; } };
+  return {
+    get offered() { return wanted && ad !== 'none'; }, get choices() { return choices; }, get stats() { return stats; }, get state() { return ad; },
+    begin() { if (!Native.on) return; try { H().addListener('state', take); H().begin({ stats: !Store.d.noStats }).catch(() => {}); } catch (e) {} },
+    start() { if (!Native.on || wanted) return; wanted = true; ad = 'loading'; try { H().startAds().catch(() => { ad = 'none'; }); } catch (e) { ad = 'none'; } },
+    // true only if the ad was watched to the reward. Waits a few seconds if one is still on its way.
+    async show() {
+      for (let i = 0; i < 24 && ad === 'loading'; i++) { if (!i) UI.toast('Getting an ad...'); await new Promise(r => setTimeout(r, 250)); }
+      Snd.pause(); let r = null; try { r = await H().showAd(); } catch (e) {} Snd.resume();
+      if (!r || !r.shown) UI.toast('No ad available right now'); return !!(r && r.earned);
+    },
+    async review() { try { await H().adChoices(); } catch (e) { UI.toast('Not available right now'); } },
+    setStats(on) { if (Native.on) try { H().setStats({ on }).catch(() => {}); } catch (e) {} },
+  };
+})();
+// What we count: runs, upgrades, ad offers and shares. Never the player's name or anything they type.
+const Track = { log(name, params) { if (Native.on && !Store.d.noStats) try { Native.plug('Holy').log({ name, params: Object.assign({ runs: Store.d.runs, pier: Store.d.level }, params) }).catch(() => {}); } catch (e) {} } };
+
 // THE MONEY INTERFACE. To go live, replace the two functions in `provider` with real SDK calls. Nothing else changes.
 //   showRewarded(placement) -> Promise<boolean>   true only if the player earned the reward
 //   purchase(sku)           -> Promise<boolean>   true only if the store confirmed payment
@@ -1038,11 +1058,11 @@ const Money = (() => {
     pirate: { name: 'Buccaneer outfit', desc: 'Looks only, no power', price: '$1.99', skin: 'pirate' },
     gold: { name: 'Golden King outfit', desc: 'Looks only, no power', price: '$3.99', skin: 'gold' },
   };
-  const provider = { showRewarded: place => UI.demoAd(place), purchase: sku => UI.demoBuy(products[sku]) };
+  const provider = { showRewarded: place => CFG.app ? Ads.show() : UI.demoAd(place), purchase: sku => UI.demoBuy(products[sku]) };
   let busy = false; const once = async f => { if (busy) return false; busy = true; try { return !!(await f()); } catch (e) { return false; } finally { busy = false; } };
   return {
-    products, ready: runs => !CFG.app && runs >= CFG.adsFromRun,
-    rewarded: place => Store.d.noAds ? Promise.resolve(true) : once(() => provider.showRewarded(place)),
+    products, shop: runs => !CFG.app && runs >= CFG.adsFromRun, ready: runs => runs >= CFG.adsFromRun && (!CFG.app || Ads.offered),
+    async rewarded(place) { if (Store.d.noAds) return true; const got = await once(() => provider.showRewarded(place)); Track.log('offer_used', { place, got: got ? 1 : 0 }); return got; },
     async buy(sku) { const d = Store.d, q = products[sku]; if (!(await once(() => provider.purchase(sku)))) return false;
       if (sku === 'noads') d.noAds = true; if (sku === 'starter') { d.starter = true; d.coins += 250; if (!d.skins.includes('chef')) d.skins.push('chef'); d.skin = 'chef'; } if (q.skin) { if (!d.skins.includes(q.skin)) d.skins.push(q.skin); d.skin = q.skin; } Store.save(); return true; },
   };
@@ -1126,7 +1146,7 @@ const dailySeed = s => { let h = 2166136261; for (const c of 'chowder' + s) h = 
 const UI = (() => {
   let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null, guard = 0, hintT = 0, lastUp = null;
   const D = () => Store.d, snap = () => { const u = D().up; return { crew: u.crew, dmg: u.dmg, rate: u.rate }; };
-  const adsOK = () => Money.ready(D().runs);
+  const adsOK = () => Money.ready(D().runs), offered = {}, offer = place => { const k = place + D().runs; if (!offered[k]) { offered[k] = 1; Track.log('offer_shown', { place }); } };
   const canBuy = k => D().up[k] < CFG.up[k].max && D().coins >= upCost(k, D().up[k]);
   const allDone = () => D().level > CFG.levels;
   const mainRun = () => allDone() ? { mode: 'endless', level: CFG.endless.startLevel, seed: (Math.random() * 0xFFFFF) | 0, load: snap() } : { mode: 'level', level: D().level, seed: levelSeed(D().level), load: snap() };
@@ -1146,7 +1166,7 @@ const UI = (() => {
   const tip = t => { const e = $('#tip'); if (e) { e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } };
   function ready() {
     const o = cur, n = ['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].filter(canBuy).length, b = BOSS_INFO[S.stageData.boss.kind];
-    ui.innerHTML = `<div id="ready"><span class="pill tl">${I.coin}<span id="coins">${num(D().coins)}</span></span><div class="tr"><button class="rnd" data-a="mute" aria-label="Sound">${D().mute ? I.off : I.on}</button>${CFG.app ? `<button class="rnd" data-a="settings" aria-label="Settings">${I.gear}</button>` : ''}</div><h1 class="out">Holy<br>Chowder</h1><div class="lv out">${runName(o)}<small>${o.mode === 'endless' ? 'Best ' + num(D().bestEndless) : 'Boss: ' + b.name}</small></div><div class="nav"><button data-a="dock">${I.dock}Dock${n ? `<span class="dot">${n}</span>` : ''}</button><button data-a="daily">${I.daily}Daily</button><button data-a="friends">${I.friends}Friends</button>${adsOK() ? `<button data-a="shop">${I.shop}Shop</button>` : CFG.app && D().skins.length > 1 ? `<button data-a="shop">${I.shop}Outfits</button>` : ''}</div></div><div id="hand" class="out">${I.hand}Drag to start</div>`;
+    ui.innerHTML = `<div id="ready"><span class="pill tl">${I.coin}<span id="coins">${num(D().coins)}</span></span><div class="tr"><button class="rnd" data-a="mute" aria-label="Sound">${D().mute ? I.off : I.on}</button>${CFG.app ? `<button class="rnd" data-a="settings" aria-label="Settings">${I.gear}</button>` : ''}</div><h1 class="out">Holy<br>Chowder</h1><div class="lv out">${runName(o)}<small>${o.mode === 'endless' ? 'Best ' + num(D().bestEndless) : 'Boss: ' + b.name}</small></div><div class="nav"><button data-a="dock">${I.dock}Dock${n ? `<span class="dot">${n}</span>` : ''}</button><button data-a="daily">${I.daily}Daily</button><button data-a="friends">${I.friends}Friends</button>${Money.shop(D().runs) ? `<button data-a="shop">${I.shop}Shop</button>` : CFG.app && D().skins.length > 1 ? `<button data-a="shop">${I.shop}Outfits</button>` : ''}</div></div><div id="hand" class="out">${I.hand}Drag to start</div>`;
   }
   function home() { begin(mainRun(), false); }
 
@@ -1159,7 +1179,7 @@ const UI = (() => {
     let unlocked = ''; if (win && cur.mode === 'level' && !cur.target && cur.level === d.level) { d.level++; d.wins++; if (d.level === 6 && !d.skins.includes('guard')) { d.skins.push('guard'); d.skin = 'guard'; unlocked = 'Lifeguard outfit unlocked!'; } if (d.level > CFG.levels) unlocked = 'Endless Tide unlocked!'; }
     if (cur.target || cur.mode === 'daily') addBoard(cur, d.name || 'YOU', sc, true);
     if (!win && cur.mode === 'level') { S.bestProg = runProgress(S); }
-    guard = performance.now() + 280; Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; results();
+    guard = performance.now() + 280; Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; Track.log('run_end', { mode: cur.target ? 'friend' : cur.mode, level: cur.level, win: win ? 1 : 0, secs: S.t, score: sc, revived: S.revived ? 1 : 0 }); if (d.runs >= CFG.adsFromRun) Ads.start(); results();
   }
   const how = () => S.boss ? .74 + .26 * (1 - S.boss.hp / S.boss.hp0) : runProgress(S) * .74;
   function lossLine() {
@@ -1173,7 +1193,7 @@ const UI = (() => {
   function results() {
     const r = res, [h, sub] = r.win ? [cur.mode === 'level' ? 'Pier cleared!' : 'Challenge cleared!', r.unlocked || (r.isBest && r.best ? 'New best score!' : `${S.n} otters made it`)] : lossLine();
     let vs = ''; if (cur.target) { const df = r.sc - cur.target.score; vs = df > 0 ? `You beat ${esc(cur.target.name)} by ${num(df)}!` : df === 0 ? `Dead even with ${esc(cur.target.name)}!` : `${esc(cur.target.name)} leads by ${num(-df)}`; }
-    const canRev = !r.win && !S.revived && adsOK() && !cur.target && cur.mode !== 'daily', dbl = adsOK() && !r.doubled && r.got > 0;
+    const canRev = !r.win && !S.revived && adsOK() && !cur.target && cur.mode !== 'daily', dbl = adsOK() && !r.doubled && r.got > 0; if (canRev) offer('revive'); if (dbl) offer('double_catch');
     const again = cur.target || cur.mode === 'daily' ? 'Play again' : r.win ? (allDone() ? 'Endless Tide' : 'Next pier') : 'Try again';
     ui.innerHTML = `<div class="big out">${h}<small>${vs || sub}</small></div><div class="sheet" id="res">${!r.win && cur.mode !== 'endless' ? `<div class="how" aria-hidden="true"><i style="width:${how() * 100}%"></i><b style="left:74%"></b><span>Boss</span></div>` : ''}<div class="nums"><div>${num(r.sc)}<small>Score</small></div><div>${num(Math.max(r.best, r.sc))}<small>Best</small></div><div>${I.fish} ${num(S.banked * (r.doubled ? 2 : 1))}<small>Catch</small></div></div>
 <div class="coinbar"><span id="next"></span><span class="pill">${I.coin}<span id="coins">0</span></span></div><div class="ups">${['crew', 'dmg', 'rate'].map(k => upCard(k)).join('')}</div>
@@ -1190,9 +1210,9 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   // ---- dock
   function dock() {
     const free = adsOK() && D().runs - D().freeRun >= CFG.freeUpgradeEvery ? ['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].filter(k => D().up[k] < CFG.up[k].max).sort((a, b) => upCost(a, D().up[a]) - upCost(b, D().up[b]))[0] : null;
-    scr = 'dock'; Snd.setMode(0); ui.innerHTML = `<div class="tl"><button class="rnd" data-a="home" aria-label="Back">${I.back}</button></div><div class="tr"><span class="pill" style="font-size:24px">${I.coin}<span id="coins"></span></span></div><div class="sheet" style="animation:none"><p class="sub"><span id="rawn"></span></p><div class="ups">${['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].map(k => upCard(k, k === free)).join('')}</div><button class="btn go" data-a="play">${allDone() ? 'Endless Tide' : 'Play Pier ' + D().level}</button></div>`; live();
+    if (free) offer('free_upgrade'); scr = 'dock'; Snd.setMode(0); ui.innerHTML = `<div class="tl"><button class="rnd" data-a="home" aria-label="Back">${I.back}</button></div><div class="tr"><span class="pill" style="font-size:24px">${I.coin}<span id="coins"></span></span></div><div class="sheet" style="animation:none"><p class="sub"><span id="rawn"></span></p><div class="ups">${['crew', 'dmg', 'rate', 'grill', 'recipe', 'net'].map(k => upCard(k, k === free)).join('')}</div><button class="btn go" data-a="play">${allDone() ? 'Endless Tide' : 'Play Pier ' + D().level}</button></div>`; live();
   }
-  function buy(k, free) { const d = D(); if (d.up[k] >= CFG.up[k].max) return; if (!free) { if (!canBuy(k)) { Snd.no(); toast(`${num(Math.ceil(upCost(k, d.up[k]) - d.coins))} more coins needed`); return; } d.coins -= upCost(k, d.up[k]); } else d.freeRun = d.runs; d.up[k]++; Snd.buy(); Store.save(); if (scr === 'dock') dock(); else if (scr === 'over') { const b = ui.querySelector(`.up[data-k="${k}"]`); if (b) b.outerHTML = upCard(k); live(); } }
+  function buy(k, free) { const d = D(); if (d.up[k] >= CFG.up[k].max) return; if (!free) { if (!canBuy(k)) { Snd.no(); toast(`${num(Math.ceil(upCost(k, d.up[k]) - d.coins))} more coins needed`); return; } d.coins -= upCost(k, d.up[k]); } else d.freeRun = d.runs; d.up[k]++; Track.log('upgrade', { kind: k, to: d.up[k], free: free ? 1 : 0 }); Snd.buy(); Store.save(); if (scr === 'dock') dock(); else if (scr === 'over') { const b = ui.querySelector(`.up[data-k="${k}"]`); if (b) b.outerHTML = upCard(k); live(); } }
   // ---- friends
   function addBoard(o, name, score, me) { const d = D(), k = key(o); let g = d.board.find(g => g.k === k); if (!g) { g = { k, o: { mode: o.mode, seed: o.seed, level: o.level, load: o.load }, day: o.mode === 'daily' && o.seed === dailySeed(today()) ? today() : '', s: [] }; d.board.unshift(g); } else { d.board = [g].concat(d.board.filter(x => x !== g)); } const e = g.s.find(e => me ? e.me : !e.me && e.n === name); if (e) { e.v = Math.max(e.v, score); if (me) e.n = name; } else g.s.push({ n: name, v: score, me: me ? 1 : 0 }); g.s.sort((a, b) => b.v - a.v); g.s.length = Math.min(g.s.length, 20); d.board.length = Math.min(d.board.length, 25); Store.save(); }
   function friends(msg) {
@@ -1214,7 +1234,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
     ui.innerHTML = `<div class="shade" data-a="home"></div><div class="sheet" style="height:84%"><button class="rnd x" data-a="home" aria-label="Close">${I.close}</button><h2>Shop</h2><p class="sub">Demo shop. Nothing here charges you.</p><div class="scroll">${it(I.dock, P.starter.name, P.starter.desc, pb('starter', d.starter))}${it(I.rate, P.noads.name, P.noads.desc, pb('noads', d.noAds))}${sk('sailor', '')}${sk('guard', 'Clear pier 5 to unlock')}${sk('chef', 'Comes in the Starter Crate')}${sk('pirate', 'Looks only, no power')}${sk('gold', 'Looks only, no power')}</div></div>`;
   }
   // ---- settings and privacy (the apps only)
-  function settings() { scr = 'menu'; ui.innerHTML = `<div class="shade" data-a="home"></div><div class="sheet"><button class="rnd x" data-a="home" aria-label="Close">${I.close}</button><h2>Settings</h2><div class="item">${I.rate}<div>Vibration<small>A light buzz on gates and hits</small></div><button class="btn ${D().noBuzz ? 'pale' : ''}" data-a="buzz">${D().noBuzz ? 'Off' : 'On'}</button></div><button class="btn pale" data-a="privacy">Privacy policy</button></div>`; }
+  function settings() { scr = 'menu'; ui.innerHTML = `<div class="shade" data-a="home"></div><div class="sheet"><button class="rnd x" data-a="home" aria-label="Close">${I.close}</button><h2>Settings</h2><div class="item">${I.rate}<div>Vibration<small>A light buzz on gates and hits</small></div><button class="btn ${D().noBuzz ? 'pale' : ''}" data-a="buzz">${D().noBuzz ? 'Off' : 'On'}</button></div><div class="item">${I.star.replace('class="ic" ', '')}<div>Share play stats<small>Helps us tune the game. Never your name</small></div><button class="btn ${D().noStats ? 'pale' : ''}" data-a="stats">${D().noStats ? 'Off' : 'On'}</button></div>${Ads.choices ? '<button class="btn pale" data-a="adchoices">Ad privacy choices</button>' : ''}<button class="btn pale" data-a="privacy">Privacy policy</button></div>`; }
   function privacy() { scr = 'menu'; ui.innerHTML = `<div class="shade" data-a="settings"></div><div class="sheet" style="height:84%"><button class="rnd x" data-a="settings" aria-label="Close">${I.close}</button><h2>Privacy policy</h2><div class="scroll">${CFG.privacy.split('\n').map(l => l[0] === '#' ? `<h3 style="font-weight:400;font-size:21px;margin:8px 0 -4px">${esc(l.slice(2))}</h3>` : `<p class="sub" style="text-align:left">${esc(l)}</p>`).join('')}</div></div>`; }
   function back() { if (scr === 'run') { paused ? home() : pause(true); } else if (scr === 'ready') Native.leave(); else if (scr === 'menu' && $('[data-a=backres]')) { scr = 'over'; results(); } else home(); }
   // ---- demo ad and demo purchase (what the Money provider calls)
@@ -1226,12 +1246,12 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
 
   const ACT = {
     mute(b) { D().mute = !D().mute; Snd.mute(D().mute); b.innerHTML = D().mute ? I.off : I.on; Store.save(); }, pause: () => pause(true), resume: () => pause(false), restart: () => begin(cur), home,
-    again() { begin(cur.target || cur.mode === 'daily' ? cur : mainRun()); }, play: () => begin(mainRun()), dock, daily: () => begin(dailyRun()), friends: () => friends(), shop, settings, privacy, buzz() { D().noBuzz = !D().noBuzz; Store.save(); Native.buzz('MEDIUM', 0); settings(); }, challenge, accept: () => begin(pend), backres() { scr = 'over'; results(); },
+    again() { begin(cur.target || cur.mode === 'daily' ? cur : mainRun()); }, play: () => begin(mainRun()), dock, daily: () => begin(dailyRun()), friends: () => friends(), shop, settings, privacy, stats() { D().noStats = !D().noStats; Store.save(); Ads.setStats(!D().noStats); settings(); }, adchoices: () => Ads.review(), buzz() { D().noBuzz = !D().noBuzz; Store.save(); Native.buzz('MEDIUM', 0); settings(); }, challenge, accept: () => begin(pend), backres() { scr = 'over'; results(); },
     buy: b => buy(b.dataset.k), async freeup(b) { const k = b.dataset.k; if (await Money.rewarded('free_upgrade')) buy(k, true); },
     async revive() { if (await Money.rewarded('revive')) { reviveRun(S); overT = 0; scr = 'run'; hud(); View.revive(); Snd.setMode(S.boss ? 2 : 1); lastT = performance.now(); acc = 0; } },
     async double() { if (res.doubled) return; if (await Money.rewarded('double_catch')) { res.doubled = true; D().raw += S.banked; Store.save(); Snd.power(); results(); toast(`+${num(S.banked)} catch`); } },
     usecode() { if (!useCode($('#code').value)) { Snd.no(); $('#cmsg').textContent = 'That code does not look right. Check it and try again.'; } }, board(b) { const g = D().board[+b.dataset.i], top = g.s.find(e => !e.me) || g.s[0]; begin(Object.assign({}, g.o, { target: { name: top.me ? 'YOUR BEST' : top.n, score: top.v } })); },
-    async send() { addBoard(cur, D().name || 'YOU', res.sc, true); const r = await Share.send(shareData.text, shareData.url), m = $('#cmsg'); if (m) m.textContent = r === 'shared' ? 'Sent!' : r === 'copied' ? 'Copied. Paste it to your friend.' : r === 'manual' ? 'Press and hold the code to copy it.' : 'They play the same level with the same power.'; if (r === 'copied') toast('Copied!'); },
+    async send() { addBoard(cur, D().name || 'YOU', res.sc, true); const r = await Share.send(shareData.text, shareData.url), m = $('#cmsg'); Track.log('challenge_sent', { how: r, mode: cur.mode }); if (m) m.textContent = r === 'shared' ? 'Sent!' : r === 'copied' ? 'Copied. Paste it to your friend.' : r === 'manual' ? 'Press and hold the code to copy it.' : 'They play the same level with the same power.'; if (r === 'copied') toast('Copied!'); },
     async sku(b) { if (await Money.buy(b.dataset.k)) { Snd.buy(); shop(); toast('Demo purchase added'); } }, wear(b) { D().skin = b.dataset.k; Store.save(); shop(); },
   };
   ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || performance.now() < guard) return; Snd.init(); if (!['buy', 'usecode'].includes(b.dataset.a)) Snd.tap(); ACT[b.dataset.a](b); });
@@ -1268,14 +1288,14 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
     if (scr === 'run' && !Native.front) { View.frame(0, acc); return; } const ts = View.frame(dt, acc); if (scr === 'run') { acc += dt * ts; let k = 0; while (acc >= CFG.step && k++ < 5) { acc -= CFG.step; simStep(S); } if (acc > CFG.step) acc = 0; hudTick(dt); if (S.state === 'dead' || S.state === 'win') { overT += dt; if (overT > (S.state === 'win' ? 1.9 : 1.0)) finish(); } }
   }
   async function boot() {
-    await Store.hydrate(); Native.onBack(back);
+    await Store.hydrate(); Native.onBack(back); Ads.begin(); if (D().runs >= CFG.adsFromRun) Ads.start();
     try { await Promise.race([document.fonts.load('40px Lilita', '0Aa'), new Promise(r => setTimeout(r, 800))]); } catch (e) {}
     if (!GLR.init(cv)) { ui.innerHTML = '<div class="mid"><h2>'+(CFG.app?'This phone':'This browser')+' cannot draw the game</h2><p>It needs WebGL 2. '+(CFG.app ? 'Update your phone and try again.' : 'Update iOS or try Safari.')+'</p></div>'; return; }
     GLR.resize(); buildModels(); buildAtlas(); Snd.mute(D().mute); const off = Dock.offline(); const h = location.hash.slice(1); if (!(h && useCode(h))) begin(mainRun(), D().runs === 0); if (off >= 1 && scr === 'ready') toast(`The dock earned ${num(off)} coins`); lastT = performance.now(); requestAnimationFrame(loop);
   }
-  return { boot, demoAd, demoBuy, dbg: { get S() { return S; }, get scr() { return scr; }, get cur() { return cur; }, get res() { return res; }, get paused() { return paused; }, get d() { return D(); }, begin, finish, dock, home, step(n) { while (n-- > 0) { simStep(S); } } } };
+  return { boot, demoAd, demoBuy, toast, dbg: { get S() { return S; }, get scr() { return scr; }, get cur() { return cur; }, get res() { return res; }, get paused() { return paused; }, get d() { return D(); }, begin, finish, dock, home, step(n) { while (n-- > 0) { simStep(S); } } } };
 })();
-window.__game = { ui: UI.dbg, Native, Store, Share, CFG, GLR, View, Snd, encodeCode, decodeCode, Dock, simStep, createRun, levelSeed };
+window.__game = { ui: UI.dbg, Ads, Track, Money, Native, Store, Share, CFG, GLR, View, Snd, encodeCode, decodeCode, Dock, simStep, createRun, levelSeed };
 UI.boot();
 
 })();

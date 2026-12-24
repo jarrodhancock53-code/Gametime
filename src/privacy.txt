@@ -1,14 +1,20 @@
-Holy Chowder does not collect any personal information.
+This policy covers the Holy Chowder apps for Android and iPhone. The web version of the game collects nothing and shows no real ads.
 # What stays on your phone
 Your progress, scores, settings and the name you type for challenges are saved on your phone. We never receive them. Your phone's own backup (iCloud or Google) may include them if you have backups turned on.
+# Ads
+You can choose to watch an ad for a reward. Ads never play by themselves. They come from Google AdMob, which starts working after your third run. Google and its partners may collect your approximate location (from your internet address), device details, an app or advertising identifier, and how you interact with ads. They use this to show and measure ads and to prevent fraud. See policies.google.com/technologies/partner-sites.
+# Your ad choices
+When the app opens, it asks Google whether privacy consent rules apply where you are. If they do, you are asked for your choice before any ad is loaded, and you can change it later in Settings. On Android you can also delete or reset your advertising ID in the phone's settings. On iPhone the app does not ask to track you across other apps and websites.
+# Play stats
+To tune the game we count things like runs finished, piers reached, upgrades bought, ads offered or watched, and challenges sent. This uses Google Analytics for Firebase, which also records basic device details, country, app version and a random identifier for this install. It never includes your name or anything you type, and we do not use it for ads. You can turn it off in Settings under Share play stats. It stays off where consent rules like Europe's apply.
 # Sharing
 A challenge code holds the level, your upgrade levels, your score and the name you typed. It only leaves your phone if you choose to send it to someone.
 # What we do not use
-No ads, no purchases, no analytics, no tracking and no accounts. The app does not ask for your location, contacts, camera or microphone.
+No purchases and no accounts. The app does not ask for your precise location, contacts, camera or microphone.
 # Children
-Because nothing is collected, nothing is collected from children either.
+Holy Chowder is meant for players aged 13 and over. We do not knowingly collect information from younger children.
 # Deleting your data
-Delete the app and your saved progress on the phone goes with it.
+Deleting the app removes your saved progress and its random identifier from the phone. Play stats are kept by Google for the time set in our account, up to 14 months.
 # Questions
 Open an issue at github.com/jarrodhancock53-code/Gametime/issues. Issues are public, so please leave out personal details.
 Last updated: December 24, 2026

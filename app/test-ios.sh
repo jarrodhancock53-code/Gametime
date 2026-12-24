@@ -26,4 +26,16 @@ xcrun simctl launch "$DEV" com.apple.Preferences
 for i in $(seq 15); do sleep 3; [ "$(field last)" != "$L1" ] && break; done # saving on the way out takes a while on a slow simulator
 R2=$(field runs); C2=$(field coins); L2=$(field last); echo "after reopening: runs $R2, coins $C2, saved at $L2"
 [ "$R2" = 1 ] && [ "$L2" != "$L1" ]; ok $? "progress survives losing web storage"
+xcrun simctl spawn "$DEV" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "HolyNative"' | grep HolyNative | sed 's/.*HolyNative/HolyNative/' | tee holy.txt | head -20
+grep -q "consent status" holy.txt; ok $? "consent check runs"; grep -q "event run_end" holy.txt; ok $? "play stats counted"
+# Four runs in, ads may load. Then start once more with a made-up Firebase project, to prove that does not stop the app.
+xcrun simctl terminate "$DEV" $ID; P="$APP/GoogleService-Info.plist"
+for kv in GOOGLE_APP_ID=1:123456789012:ios:0123456789abcdef GCM_SENDER_ID=123456789012 API_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA PROJECT_ID=made-up BUNDLE_ID=$ID; do plutil -replace "${kv%%=*}" -string "${kv#*=}" "$P"; done
+python3 - "$DATA/Library/Preferences/$ID.plist" <<'PY'
+import json, plistlib, sys
+p = plistlib.load(open(sys.argv[1], 'rb')); d = json.loads(p['CapacitorStorage.holychowder.v1']); print('runs before last start:', d['runs'])
+PY
+xcrun simctl install "$DEV" "$APP"; xcrun simctl launch "$DEV" $ID; sleep 25; xcrun simctl io "$DEV" screenshot shots/ios-5-firebase.png
+xcrun simctl spawn "$DEV" launchctl list | grep -q $ID; ok $? "starts with a Firebase project"
+xcrun simctl spawn "$DEV" log show --last 1m --style compact --predicate 'eventMessage CONTAINS "HolyNative measurement"' | grep "measurement on" | grep -vq "no Firebase"; ok $? "Firebase switched on"
 exit $F

@@ -5,10 +5,12 @@ on:
     inputs:
       platform: { description: Which app, type: choice, options: [android, iphone, both], default: android }
       version: { description: Version people see, default: '1.0' }
+      real_ads: { description: 'Use your own ad IDs. Leave off for testers', type: boolean, default: false }
 permissions:
   contents: read
 env:
   VERSION: ${{ inputs.version }}
+  REAL_ADS: ${{ inputs.real_ads }}
 jobs:
   android:
     if: inputs.platform != 'iphone'

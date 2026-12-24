@@ -7,6 +7,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Google's public test ads, unless REAL_ADS=true (only the release workflow sets it) and app/monetization.json has your own IDs.
+def realAds = System.getenv("REAL_ADS") == "true"
+def adIds = realAds ? new groovy.json.JsonSlurper().parse(file("../../monetization.json")).android : [appId: "ca-app-pub-3940256099942544~3347511713", rewardedId: "ca-app-pub-3940256099942544/5224354917"]
+if (!adIds.appId || !adIds.rewardedId) throw new GradleException("REAL_ADS is on, but app/monetization.json has no Android IDs")
+
 android {
     namespace = "com.holychowder.game"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -15,6 +20,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv("BUILD_NUMBER") ?: "1").toInteger())
         versionName System.getenv("VERSION") ?: "1.0"
+        manifestPlaceholders = [admobAppId: adIds.appId, rewardedId: adIds.rewardedId]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

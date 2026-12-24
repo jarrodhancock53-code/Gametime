@@ -7,3 +7,4 @@ app/build/
 *.p8
 shots/
 app/sheet.jpg
+app/android/app/google-services.json

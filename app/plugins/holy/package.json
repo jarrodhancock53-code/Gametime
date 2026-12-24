@@ -1,0 +1,8 @@
+{
+  "name": "holy-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional rewarded ads, consent and play measurement for Holy Chowder. Uses only Google's official SDKs.",
+  "main": "index.js",
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
+}

@@ -1,0 +1,11 @@
+{
+  "about": "Your own AdMob IDs go here. They are public in every app, not secrets. Empty means only test ads can be built.",
+  "android": {
+    "appId": "",
+    "rewardedId": ""
+  },
+  "ios": {
+    "appId": "",
+    "rewardedId": ""
+  }
+}

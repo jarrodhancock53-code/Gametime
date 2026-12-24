@@ -24,6 +24,26 @@ const Store = (() => {
     async hydrate() { const s = await Native.load(KEY); if (s) try { if (!d.last || JSON.parse(s).last > d.last) read(s); } catch (e) {} }, wipe() { d = fresh(); this.save(); } };
 })();
 
+// Real ads and play measurement in the apps (app/plugins/holy). Does nothing in a browser.
+const Ads = (() => {
+  let ad = 'none', choices = false, stats = false, wanted = false; const H = () => Native.plug('Holy'), take = s => { if (s) { ad = s.ad; choices = s.choices; stats = s.stats; } };
+  return {
+    get offered() { return wanted && ad !== 'none'; }, get choices() { return choices; }, get stats() { return stats; }, get state() { return ad; },
+    begin() { if (!Native.on) return; try { H().addListener('state', take); H().begin({ stats: !Store.d.noStats }).catch(() => {}); } catch (e) {} },
+    start() { if (!Native.on || wanted) return; wanted = true; ad = 'loading'; try { H().startAds().catch(() => { ad = 'none'; }); } catch (e) { ad = 'none'; } },
+    // true only if the ad was watched to the reward. Waits a few seconds if one is still on its way.
+    async show() {
+      for (let i = 0; i < 24 && ad === 'loading'; i++) { if (!i) UI.toast('Getting an ad...'); await new Promise(r => setTimeout(r, 250)); }
+      Snd.pause(); let r = null; try { r = await H().showAd(); } catch (e) {} Snd.resume();
+      if (!r || !r.shown) UI.toast('No ad available right now'); return !!(r && r.earned);
+    },
+    async review() { try { await H().adChoices(); } catch (e) { UI.toast('Not available right now'); } },
+    setStats(on) { if (Native.on) try { H().setStats({ on }).catch(() => {}); } catch (e) {} },
+  };
+})();
+// What we count: runs, upgrades, ad offers and shares. Never the player's name or anything they type.
+const Track = { log(name, params) { if (Native.on && !Store.d.noStats) try { Native.plug('Holy').log({ name, params: Object.assign({ runs: Store.d.runs, pier: Store.d.level }, params) }).catch(() => {}); } catch (e) {} } };
+
 // THE MONEY INTERFACE. To go live, replace the two functions in `provider` with real SDK calls. Nothing else changes.
 //   showRewarded(placement) -> Promise<boolean>   true only if the player earned the reward
 //   purchase(sku)           -> Promise<boolean>   true only if the store confirmed payment
@@ -34,11 +54,11 @@ const Money = (() => {
     pirate: { name: 'Buccaneer outfit', desc: 'Looks only, no power', price: '$1.99', skin: 'pirate' },
     gold: { name: 'Golden King outfit', desc: 'Looks only, no power', price: '$3.99', skin: 'gold' },
   };
-  const provider = { showRewarded: place => UI.demoAd(place), purchase: sku => UI.demoBuy(products[sku]) };
+  const provider = { showRewarded: place => CFG.app ? Ads.show() : UI.demoAd(place), purchase: sku => UI.demoBuy(products[sku]) };
   let busy = false; const once = async f => { if (busy) return false; busy = true; try { return !!(await f()); } catch (e) { return false; } finally { busy = false; } };
   return {
-    products, ready: runs => !CFG.app && runs >= CFG.adsFromRun,
-    rewarded: place => Store.d.noAds ? Promise.resolve(true) : once(() => provider.showRewarded(place)),
+    products, shop: runs => !CFG.app && runs >= CFG.adsFromRun, ready: runs => runs >= CFG.adsFromRun && (!CFG.app || Ads.offered),
+    async rewarded(place) { if (Store.d.noAds) return true; const got = await once(() => provider.showRewarded(place)); Track.log('offer_used', { place, got: got ? 1 : 0 }); return got; },
     async buy(sku) { const d = Store.d, q = products[sku]; if (!(await once(() => provider.purchase(sku)))) return false;
       if (sku === 'noads') d.noAds = true; if (sku === 'starter') { d.starter = true; d.coins += 250; if (!d.skins.includes('chef')) d.skins.push('chef'); d.skin = 'chef'; } if (q.skin) { if (!d.skins.includes(q.skin)) d.skins.push(q.skin); d.skin = q.skin; } Store.save(); return true; },
   };
