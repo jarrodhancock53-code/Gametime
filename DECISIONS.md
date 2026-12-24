@@ -29,6 +29,7 @@ Newest at the bottom. Each line is a call I made without asking.
 25. **App ID is `com.holychowder.game`**, chosen to keep your name out of it. It becomes permanent at the first store upload.
 26. **iPhone only, not a separate iPad layout.** iPads can still run it in iPhone size.
 27. **The apps send challenge codes without a link**, because the game's web address is not public yet. Pasting the whole message works.
+28. **On Android the first run waits behind the system's "Viewing full screen" notice.** The emulator showed it covering the first gates while the run played on.
 
 ## Three stranger rounds
 **Round 1:** shots invisible on pale wood; waves too thin; empty stretches; first boss died in 3 seconds; crate rewards too small to read. All fixed.
