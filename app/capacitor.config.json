@@ -4,5 +4,6 @@
   "webDir": "www",
   "backgroundColor": "#2e9ef7",
   "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": { "SystemBars": { "hidden": true, "insetsHandling": "css", "initialViewportFitValueHint": "cover" } },
   "server": { "androidScheme": "https" }
 }

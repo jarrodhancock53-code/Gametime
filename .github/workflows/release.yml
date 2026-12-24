@@ -1,0 +1,63 @@
+# Makes store builds. Only runs when you start it by hand. Needs the secrets listed in STORES.md.
+name: Release apps
+on:
+  workflow_dispatch:
+    inputs:
+      platform: { description: Which app, type: choice, options: [android, iphone, both], default: android }
+      version: { description: Version people see, default: '1.0' }
+permissions:
+  contents: read
+env:
+  VERSION: ${{ inputs.version }}
+jobs:
+  android:
+    if: inputs.platform != 'iphone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run sync
+      - name: Build and sign
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          [ -n "$KEY_B64" ] || { echo "::error::Add the Android secrets first. See STORES.md"; exit 1; }
+          export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"; echo "$KEY_B64" | base64 -d > "$KEYSTORE_FILE"
+          cd android && chmod +x gradlew && ./gradlew --console=plain bundleRelease; S=$?; rm -f "$KEYSTORE_FILE"; exit $S
+      - uses: actions/upload-artifact@v4
+        with: { name: android-store-file, path: app/android/app/build/outputs/bundle/release/app-release.aab }
+  iphone:
+    if: inputs.platform != 'android'
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+      - name: Build
+        run: xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO archive
+      - name: Sign and send to TestFlight
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+          P8: ${{ secrets.APPLE_KEY_P8 }}
+        run: |
+          [ -n "$P8" ] || { echo "::error::Add the Apple secrets first. See STORES.md"; exit 1; }
+          K="$RUNNER_TEMP/key.p8"; trap 'rm -f "$K"' EXIT; printf '%s\n' "$P8" > "$K"
+          plutil -create xml1 build/export.plist
+          plutil -insert method -string app-store-connect build/export.plist
+          plutil -insert destination -string upload build/export.plist
+          plutil -insert signingStyle -string automatic build/export.plist
+          plutil -insert teamID -string "$TEAM" build/export.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"

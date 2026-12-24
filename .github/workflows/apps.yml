@@ -34,6 +34,9 @@ jobs:
       - name: Test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: 35, target: google_apis, arch: x86_64, profile: pixel_7, disable-animations: true, working-directory: app, script: ./test-android.sh }
+      - name: Small copies of the pictures, as text
+        if: always()
+        run: sudo apt-get install -y -qq imagemagick > /dev/null && convert shots/*.png -resize x640 +append -quality 60 sheet.jpg && echo PICTURE_START && base64 -w 4000 sheet.jpg && echo PICTURE_END
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-pictures, path: app/shots }
@@ -52,6 +55,9 @@ jobs:
         run: xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Test on a simulator
         run: ./test-ios.sh build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Small copies of the pictures, as text
+        if: always()
+        run: for f in shots/ios-*.png; do sips -Z 800 -s format jpeg -s formatOptions 55 "$f" --out s.jpg > /dev/null && echo PICTURE_START && base64 -b 4000 -i s.jpg && echo PICTURE_END; done
       - name: Build for real iPhones, unsigned
         if: always()
         run: xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive CODE_SIGNING_ALLOWED=NO archive && plutil -p build/App.xcarchive/Info.plist && ls build/App.xcarchive/Products/Applications/App.app

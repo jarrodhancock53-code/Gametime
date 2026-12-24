@@ -24,6 +24,11 @@ Newest at the bottom. Each line is a call I made without asking.
 20. **Results ignore taps for 0.3 seconds**, so a steering thumb does not press a button.
 21. **Resolution drops by itself** if the phone cannot keep up.
 22. **Cut:** separate captains, a level map, gacha, streak rewards, more than one base.
+23. **Multiplier gates are marked as locked.** You asked for this. They show a padlock, shots bounce off, and a one-time hint explains it. Shots used to pass through, so the locked gate now also shields what is behind it. Bots: average player 16.9 runs to clear 12 piers (was 16.5), runs 1 to 6 within 5 points of before, and no fixed habit beats judging each gate.
+24. **The apps have no ads, shop or purchases.** The web version keeps the demo ones.
+25. **App ID is `com.holychowder.game`**, chosen to keep your name out of it. It becomes permanent at the first store upload.
+26. **iPhone only, not a separate iPad layout.** iPads can still run it in iPhone size.
+27. **The apps send challenge codes without a link**, because the game's web address is not public yet. Pasting the whole message works.
 
 ## Three stranger rounds
 **Round 1:** shots invisible on pale wood; waves too thin; empty stretches; first boss died in 3 seconds; crate rewards too small to read. All fixed.

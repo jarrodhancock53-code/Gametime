@@ -13,9 +13,10 @@ A portrait, one-thumb lane shooter. Steer a squad of otters down a pier, pick ga
 | `src/platform.js` | Saving, sharing, ads and purchases |
 | `src/code.js` | Friend challenge codes |
 | `src/ui.js` | Screens, input, main loop |
+| `app/` | The Android and iPhone apps (Capacitor). See [STORES.md](STORES.md) |
 
 ## Commands
-- `node build.mjs` builds `index.html`
+- `node build.mjs` builds `index.html` and `privacy.html`; `node build.mjs --app` builds the version inside the apps
 - `node tools/bots.mjs 40` plays over a thousand bot runs and prints win rates (latest: `docs/bot-results.txt`)
 - `node tools/seeds.mjs` picks a layout for each pier that matches the difficulty targets. Run it after changing balance numbers
 - `PPTR=<folder with puppeteer-core> node tools/e2e.mjs win|lose|friend|sys` runs real-touch browser tests
