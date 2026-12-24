@@ -30,6 +30,12 @@ Newest at the bottom. Each line is a call I made without asking.
 26. **iPhone only, not a separate iPad layout.** iPads can still run it in iPhone size.
 27. **The apps send challenge codes without a link**, because the game's web address is not public yet. Pasting the whole message works.
 28. **On Android the first run waits behind the system's "Viewing full screen" notice.** The emulator showed it covering the first gates while the run played on.
+29. **The apps now have the three optional ads and play stats.** You asked for both, which replaces decision 24 for ads. Still no shop or purchases.
+30. **Own small plugin for ads and stats** using only Google's official kits. The usual community plugin pulls in an extra outside engine the game does not need.
+31. **Test ads everywhere except a release marked real**, so testers cannot get your ad account flagged.
+32. **Stats are on by default with a switch in Settings, and always off where consent rules like Europe's apply.** That loses some numbers but needs no extra pop-up.
+33. **No Apple tracking pop-up.** Ads there may pay less, but new players are not met with a permission question. Easy to revisit with real numbers.
+34. **Target age is 13 and over**, with ads capped at a PG rating.
 
 ## Three stranger rounds
 **Round 1:** shots invisible on pale wood; waves too thin; empty stretches; first boss died in 3 seconds; crate rewards too small to read. All fixed.

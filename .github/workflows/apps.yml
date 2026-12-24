@@ -30,6 +30,7 @@ jobs:
           cd android && chmod +x gradlew && ./gradlew --console=plain assembleDebug
           # The release build gets a made-up Firebase project, to prove the app starts with one
           echo '{"project_info":{"project_number":"123456789012","project_id":"made-up","storage_bucket":"made-up.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0123456789abcdef","android_client_info":{"package_name":"com.holychowder.game"}},"oauth_client":[],"api_key":[{"current_key":"made-up-key"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],"configuration_version":"1"}' > app/google-services.json
+          sed -i "s/made-up-key/AIza$(printf 'A%.0s' $(seq 35))/" app/google-services.json # right shape, belongs to nobody
           ./gradlew --console=plain assembleRelease bundleRelease; S=$?; rm app/google-services.json; ls -la app/build/outputs/*/*/; exit $S
       - name: Allow hardware speed-up
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

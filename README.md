@@ -22,7 +22,7 @@ A portrait, one-thumb lane shooter. Steer a squad of otters down a pier, pick ga
 - `PPTR=<folder with puppeteer-core> node tools/e2e.mjs win|lose|friend|sys` runs real-touch browser tests
 
 ## Real ads and payments
-Replace `showRewarded` and `purchase` in the `provider` object in `src/platform.js`. Nothing else needs to change.
+The apps use Google's optional ads through `app/plugins/holy` (setup in [STORES.md](STORES.md)). Purchases are still a demo in the web version only: they would plug in at `purchase` in `src/platform.js`.
 
 ## Turn on GitHub Pages
 1. Open the repository on github.com and tap **Settings**.

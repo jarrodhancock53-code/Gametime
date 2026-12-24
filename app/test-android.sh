@@ -11,5 +11,5 @@ adb shell am start -W -n com.holychowder.game/.MainActivity; sleep 15; adb exec-
 adb shell input keyevent 3; sleep 4; adb root; sleep 3
 adb logcat -d -s HolyNative | grep "measurement on" | grep -vq "no Firebase" && echo "ok   release build starts with a Firebase project" || { echo "FAIL release build: Firebase"; adb logcat -d -s HolyNative; C=1; }
 B=${C:-0}; adb shell cat /data/data/com.holychowder.game/shared_prefs/CapacitorStorage.xml | grep -q holychowder.v1 && echo "ok   release build saves natively" || { echo "FAIL release build did not save"; B=1; }
-if adb logcat -d | grep -E "FATAL EXCEPTION|E Capacitor" | grep -v "Error injecting safe area CSS"; then echo "FAIL release build crashed"; B=1; fi
+if adb logcat -d | grep -E "FATAL EXCEPTION|E Capacitor" | grep -v "Error injecting safe area CSS"; then echo "FAIL release build crashed"; adb logcat -d -s AndroidRuntime | tail -40; B=1; fi
 exit $((A | B))
