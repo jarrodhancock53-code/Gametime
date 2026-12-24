@@ -7,11 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: apps
-  cancel-in-progress: true
 jobs:
   android:
+    concurrency: { group: apps-android, cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults: { run: { working-directory: app } }
@@ -33,7 +31,7 @@ jobs:
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 35, target: google_apis, arch: x86_64, profile: pixel_7, disable-animations: true, working-directory: app, script: ./test-android.sh }
+        with: { api-level: 35, target: google_apis, arch: x86_64, profile: pixel_7, disable-animations: true, cores: 4, ram-size: 4096M, working-directory: app, script: ./test-android.sh }
       - name: Small copies of the pictures, as text
         if: always()
         run: sudo apt-get install -y -qq imagemagick > /dev/null && convert shots/*.png -resize x640 +append -quality 60 sheet.jpg && echo PICTURE_START && base64 -w 4000 sheet.jpg && echo PICTURE_END
@@ -43,6 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android-test-app, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
   ios:
+    concurrency: { group: apps-ios, cancel-in-progress: true }
     runs-on: macos-26
     timeout-minutes: 40
     defaults: { run: { working-directory: app } }

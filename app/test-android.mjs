@@ -14,12 +14,13 @@ const tap = async sel => { const p = await ev(`(() => { const r = document.query
 const back = async () => { sh('adb shell input keyevent 4'); await w(1200); }, top = () => sh('adb shell dumpsys activity activities').split('\n').filter(l => /ResumedActivity/.test(l)).join(' ');
 
 try {
-  await launch(); await w(2500); shot('1-first-run');
+  sh('adb shell settings put global hide_error_dialogs 1'); await launch(); await w(6000); shot('1-first-run');
+  const [PW, PH] = sh('adb shell wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
   const focus = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0], note = /ImmersiveModeConfirmation/.test(focus()); console.log('window in front:', focus());
-  if (note) { console.log("Android's one-time full screen notice is up. Dismissing it like a player would."); sh('adb shell uiautomator dump /sdcard/u.xml'); const m = sh('adb shell cat /sdcard/u.xml').match(/text="Got it"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (m) sh(`adb shell input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); await w(1000); console.log('window in front:', focus()); if (await ev("__game.ui.scr === 'over' || __game.ui.paused")) await ev("__game.ui.begin(__game.ui.cur)"); }
+  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", await ev('__game.ui.S.t') === a, a); sh(`adb shell input tap ${.857 * PW | 0} ${.264 * PH | 0}`); await w(1500); ok('and goes on after Got it', await ev('__game.ui.S.t') > a, focus()); }
   ok('runs as a native app', await ev('__game.Native.on && __game.CFG.app')); ok('first launch starts a run', await ev("__game.ui.scr === 'run'"));
   ok('draws with WebGL 2', await ev("!!document.querySelector('#c').getContext('webgl2')")); const [W, H] = await ev('[innerWidth * devicePixelRatio, innerHeight * devicePixelRatio]');
-  const [PW, PH] = sh('adb shell wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), wv = +(await ev("(navigator.userAgent.match(/Chrome\\/(\\d+)/) || [])[1]"));
+  const wv = +(await ev("(navigator.userAgent.match(/Chrome\\/(\\d+)/) || [])[1]"));
   // before WebView 140 Capacitor keeps the page below the camera cutout; the strip above is painted sky blue
   ok('fills the screen', Math.abs(W - PW) < 4 && H > PH * (wv >= 140 ? .995 : .93), `${Math.round(W)}x${Math.round(H)} of ${PW}x${PH}, WebView ${wv}`); console.log('insets', await ev("getComputedStyle(document.documentElement).getPropertyValue('--st') + ' | ' + document.querySelector('#hud').getBoundingClientRect().top"));
   const x0 = await ev('__game.ui.S.x'); sh(`adb shell input swipe ${W * .5 | 0} ${H * .8 | 0} ${W * .75 | 0} ${H * .8 | 0} 400`); await w(400); const x1 = await ev('__game.ui.S.x'); ok('a real swipe steers', x1 > x0 + .5, `${x0.toFixed(2)} -> ${x1.toFixed(2)}`); ok('sound starts on touch', await ev("__game.Snd.state === 'running'"));

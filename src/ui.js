@@ -166,7 +166,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   function loop(now) {
     requestAnimationFrame(loop); const raw = now - lastT; lastT = now; const dt = clamp(raw / 1000, 0, .05); if (document.hidden) return; quality(raw); Dock.tick(dt); uiT += dt; if (uiT > .12) { uiT = 0; if (scr === 'over' || scr === 'dock') live(); }
     if (scr === 'dock') { const sh = $('.sheet'); Dock.draw(dt, sh ? clamp(sh.offsetHeight / innerHeight, .2, .75) : .5); return; } if (paused || !S) return;
-    const ts = View.frame(dt, acc); if (scr === 'run') { acc += dt * ts; let k = 0; while (acc >= CFG.step && k++ < 5) { acc -= CFG.step; simStep(S); } if (acc > CFG.step) acc = 0; hudTick(dt); if (S.state === 'dead' || S.state === 'win') { overT += dt; if (overT > (S.state === 'win' ? 1.9 : 1.0)) finish(); } }
+    if (scr === 'run' && !Native.front) { View.frame(0, acc); return; } const ts = View.frame(dt, acc); if (scr === 'run') { acc += dt * ts; let k = 0; while (acc >= CFG.step && k++ < 5) { acc -= CFG.step; simStep(S); } if (acc > CFG.step) acc = 0; hudTick(dt); if (S.state === 'dead' || S.state === 'win') { overT += dt; if (overT > (S.state === 'win' ? 1.9 : 1.0)) finish(); } }
   }
   async function boot() {
     await Store.hydrate(); Native.onBack(back);
