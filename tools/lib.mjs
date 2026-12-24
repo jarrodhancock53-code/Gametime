@@ -46,7 +46,7 @@ export function playRun(M, opt, sk, seed, pref) {
         else if (goal && (!near || goal.at - S.dist < near.z + 3 || (goal.at - S.dist) < 7)) tx = goal.x;
         else if (bar && R() < sk.smart) tx = bar.e.x;
         else if (near) { const c = mobs.filter(o => o.z < near.z + 4); tx = c.reduce((s, o) => s + o.e.x, 0) / c.length; }
-        else if (goal) tx = goal.x; else if (S.boss) tx = S.boss.x; else tx = 0;
+        else if (goal) tx = goal.x; else if (S.boss) tx = S.boss.x; else { const f = vis.find(o => o.e.k === 'fish' && o.z < 16); tx = f ? f.e.x : 0; }
       }
       S.tx = tx + (R() - 0.5) * 2 * sk.err;
     }

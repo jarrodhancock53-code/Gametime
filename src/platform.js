@@ -1,6 +1,6 @@
 // Everything that touches the outside world: saving, sharing, ads, purchases.
 const Store = (() => {
-  const KEY = 'holychowder.v1', fresh = () => ({ v: 1, name: '', coins: 0, raw: 0, up: { crew: 0, dmg: 0, rate: 0, grill: 0, recipe: 0, net: 0 }, level: 1, runs: 0, wins: 0, best: {}, bestEndless: 0, daily: { day: '', best: 0 }, board: [], skin: 'sailor', skins: ['sailor'], noAds: false, starter: false, mute: false, last: 0, freeRun: 0, earned: 0 });
+  const KEY = 'holychowder.v1', fresh = () => ({ v: 1, name: '', coins: 0, raw: 0, up: { crew: 0, dmg: 0, rate: 0, grill: 0, recipe: 0, net: 0 }, level: 1, runs: 0, wins: 0, best: {}, bestEndless: 0, daily: { day: '', best: 0 }, board: [], skin: 'sailor', skins: ['sailor'], noAds: false, starter: false, mute: false, last: 0, freeRun: 0, earned: 0, seen: {} });
   let d = fresh(), works = true;
   try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s), f = fresh(); d = Object.assign(f, o); d.up = Object.assign(fresh().up, o.up); d.daily = Object.assign(fresh().daily, o.daily); if (!Array.isArray(d.board)) d.board = []; if (!SKINS[d.skin]) d.skin = 'sailor'; } } catch (e) { works = false; }
   return { get d() { return d; }, get works() { return works; }, save() { d.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(d)); works = true; } catch (e) { works = false; } }, wipe() { d = fresh(); this.save(); } };

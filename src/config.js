@@ -23,21 +23,23 @@ const CFG = {
   dock: { cook: 5, price: 1, offlineCap: 1500 },
 
   // Per level. d = how much of the squad's possible damage each wave asks for.
-  diff: [0.34, 0.60, 0.80, 0.82, 0.84, 0.86, 0.88, 0.90, 0.88, 0.91, 0.92, 0.92],
-  bossSecs: [7, 9.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 17],
+  diff: [0.27, 0.58, 0.76, 0.80, 0.82, 0.84, 0.86, 0.87, 0.85, 0.88, 0.90, 0.88],
+  bossSecs: [10, 11, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 17],
   beats: [8, 9, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12],
-  bossHurt: [0.16, 0.26, 0.34, 0.36, 0.38, 0.40, 0.42, 0.44, 0.45, 0.46, 0.47, 0.48],
+  bossHurt: [0.10, 0.24, 0.32, 0.36, 0.38, 0.40, 0.42, 0.44, 0.45, 0.46, 0.47, 0.48],
   levels: 12,
   beatGap: 35,
+  firstBeat: 27,           // first choice arrives about 3.5 seconds in
   parPerLevel: 0.75,       // upgrade level each stat is expected to have gained per level
   loot: lv => 26 + 13 * (lv - 1),
-  std: { level: 6, load: { crew: 5, dmg: 5, rate: 5 } }, // Daily Challenge: same for everyone
+  std: { level: 5, load: { crew: 5, dmg: 5, rate: 5 } }, // Daily Challenge: same for everyone
   endless: { startLevel: 4, par: { crew: 5, dmg: 5, rate: 5 } }, // fixed difficulty curve, so upgrades carry you further
 
-  gate: { add: [0.42, 0.18], small: 0.22, neg: 0.45, negTop: 1.25, rate: [24, 12] }, // gate values as a share of the expected squad
-  seeds: [12720, 25440, 99896, 135767, 179355, 184358, 135342, 148062, 137631, 204370, 116769, 144923],             // hand-checked layout per level (tools/seeds.mjs)
+  horde: { base: 9, perOtter: 0.5, max: 56, bite: 0.6 }, // wave size, and the share of the squad a whole wave can take
+  gate: { add: [0.42, 0.18], small: 0.22, neg: 0.45, negTop: 1.25, rate: [30, 14] }, // gate values as a share of the expected squad
+  seeds: [205645, 25440, 45877, 205220, 117619, 238377, 227946, 55458, 191650, 73181, 209373, 160357],             // hand-checked layout per level (tools/seeds.mjs)
   boss: { z: 21, enrage: 24, cd: 1.45, warn: 1.15 },
-  score: { grunt: 10, runner: 15, brute: 120, urchin: 80, crate: 60, cage: 80, barrel: 30, boss: 1000, bossTime: 25, crew: 6 },
+  score: { fish: 5, grunt: 10, runner: 15, brute: 120, urchin: 80, crate: 60, cage: 80, barrel: 30, boss: 1000, bossTime: 25, crew: 6 },
   revive: { min: 12, frac: 0.55, shield: 2.2 },
   adsFromRun: 3,           // no ads, offers or shop before this run has finished
   freeUpgradeEvery: 3,     // runs between free-upgrade offers

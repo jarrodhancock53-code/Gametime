@@ -41,23 +41,23 @@ function genStage(level, seed, par, startAt) {
     [[a, -s], [b, s]].forEach(([k, q]) => k && put(z, Object.assign({ k: 'gate', x: q * W / 2, w: W / 2 - 0.12, pair: z }, gateVal(k))));
   };
   const horde = (z, share, shape, x0 = 0, spread = W - 0.7, count) => {
-    const c = count || Math.round(clamp(4 + par.n * 0.55, 5, 44) * (0.85 + R() * 0.3));
+    const c = count || Math.round(clamp(CFG.horde.base + par.n * CFG.horde.perOtter, 8, CFG.horde.max) * (0.85 + R() * 0.3));
     const hp = Math.max(1, dps() * 4.6 * d * share / c);
-    const cols = Math.max(2, Math.min(c, Math.round(spread * 1.25)));
+    const cols = Math.max(2, Math.min(c, Math.round(spread * 1.45)));
     for (let i = 0; i < c; i++) {
       const row = Math.floor(i / cols), col = i % cols;
-      let x = x0 + (col / (cols - 1) - 0.5) * 2 * spread, zz = z + row * 1.25;
+      let x = x0 + (col / (cols - 1) - 0.5) * 2 * spread, zz = z + row * 1.05;
       if (shape === 'v') zz += Math.abs(x - x0) * 0.9;
-      if (shape === 'snake') { x = x0 + Math.sin(i * 0.42) * spread; zz = z + i * 0.55; }
+      if (shape === 'snake') { x = x0 + Math.sin(i * 0.42) * spread; zz = z + i * 0.42; }
       x += (R() - 0.5) * 0.35; zz += (R() - 0.5) * 0.4;
       const run = level > 1 && R() < 0.16;
-      put(zz, { k: 'mob', t: run ? 'runner' : 'grunt', x: clamp(x, -W + 0.4, W - 0.4), hp: run ? hp * 0.7 : hp, r: 0.42, vz: run ? 2.6 : 0.5 + R() * 0.6, hx: run ? 1.9 : 1.1, bite: Math.max(1, Math.round(par.n * 0.55 / c)) });
+      put(zz, { k: 'mob', t: run ? 'runner' : 'grunt', x: clamp(x, -W + 0.4, W - 0.4), hp: run ? hp * 0.7 : hp, r: 0.42, vz: run ? 2.6 : 0.5 + R() * 0.6, hx: run ? 1.9 : 1.1, bite: Math.max(0.25, par.n * CFG.horde.bite / c) });
     }
   };
   const brute = (z, x) => put(z, { k: 'mob', t: 'brute', x, hp: dps() * 3.1 * d, r: 1.15, vz: 0.4, hx: 1.0, bite: Math.max(2, Math.round(par.n * 0.42)) });
   const crates = (z, kinds) => kinds.forEach((c, i) => put(z, {
     k: 'crate', c, x: (i - 1) * 3, w: 1.32, hp: dps() * (c === 'crew' ? 2.5 : c === 'rate' ? 2.5 : c === 'sauce' ? 1.7 : 1.9) * Math.min(1, 0.55 + d * 0.5), r: 1.3,
-    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 25 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: Math.max(1, Math.round(par.n * 0.24)) }));
+    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 30 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: Math.max(1, Math.round(par.n * 0.24)) }));
   const cage = z => put(z, { k: 'cage', x: pick([-1.6, 0, 1.6]), w: 1.5, r: 1.45, hp: dps() * 3.0 * Math.min(1, 0.5 + d * 0.5), v: Math.max(3, Math.round(par.n * 0.55)), bite: Math.max(1, Math.round(par.n * 0.2)) });
   const urchins = z => { const c = 3 + Math.min(4, Math.floor(level / 2)); let x = side() * 2.4; for (let i = 0; i < c; i++) { put(z + i * 6.5, { k: 'mob', t: 'urchin', x, hp: dps() * 2.3, r: 0.95, vz: 5, hx: 0, bite: Math.max(1, Math.round(par.n * 0.2)) }); x = clamp(-x * (0.5 + R() * 0.6) + (R() - 0.5) * 1.6, -3.4, 3.4); } };
   const barrel = (z, x) => put(z, { k: 'barrel', x, hp: dps() * 0.75, r: 0.75, blast: 4.2, bdmg: dps() * 3, bite: Math.max(1, Math.round(par.n * 0.15)) });
@@ -82,22 +82,25 @@ function genStage(level, seed, par, startAt) {
   for (const p of plan) {
     const z = D, n = par.n;
     if (p === 'g0') { put(z, { k: 'gate', x: -W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 2, max: 5, per: 6 }); put(z, { k: 'gate', x: W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 4, max: 9, per: 4 }); grow(6); }
-    else if (p === 'g' || p === 'gr') { gates(z, 'rate', 'add'); grow(n * 0.3, 0.13); }
+    else if (p === 'g' || p === 'gr') { gates(z, 'rate', 'add'); grow(n * 0.3, 0.17); }
     else if (p === 'g1' || p === 'gn') { gates(z, 'neg', 'small'); grow(n * 0.52); }
     else if (p === 'gx') { gates(z, 'mul', 'add'); grow(n * 0.52); }
     else if (p === 'h') horde(z, 1, pick(['wall', 'v', 'snake']));
     else if (p === 'h2') { horde(z, 0.62, 'wall', -2.4, 1.7); horde(z + 9, 0.62, 'wall', 2.4, 1.7); }
     else if (p === 'gh') { const s = side(); horde(z - 4, 0.8, 'wall', s * 2.2, 1.9); const q = gateVal(level > 1 ? 'neg' : 'add'); put(z + 6, Object.assign({ k: 'gate', x: -s * W / 2, w: W / 2 - 0.12, pair: z }, q)); grow(n * 0.38); }
-    else if (p === 'c0') { crates(z, ['crew', 'loot', 'rate']); grow(n * 0.17, 0.1); }
-    else if (p === 'c') { const a = pick([['crew', 'sauce', 'rate'], ['rate', 'loot', 'crew'], ['sauce', 'crew', 'loot'], ['rate', 'crew', 'sauce']]); crates(z, a); grow(n * 0.18, 0.1); }
+    else if (p === 'c0') { crates(z, ['crew', 'loot', 'rate']); grow(n * 0.17, 0.13); }
+    else if (p === 'c') { const a = pick([['crew', 'sauce', 'rate'], ['rate', 'loot', 'crew'], ['sauce', 'crew', 'loot'], ['rate', 'crew', 'sauce']]); crates(z, a); grow(n * 0.18, 0.13); }
     else if (p === 'cg') { cage(z + 3); horde(z - 5, 0.42, 'wall'); grow(n * 0.38); }
     else if (p === 'b') { const s = side() * 1.6; horde(z, 1.55, 'wall'); barrel(z - 0.8, s); barrel(z + 1.5, -s * 1.4); }
     else if (p === 'u') urchins(z);
     else if (p === 'e') { brute(z, side() * 2); horde(z + 5, 0.45, 'v'); }
-    D += p === 'u' ? CFG.beatGap + 6 : p === 'h2' || p === 'gh' ? CFG.beatGap + 5 : CFG.beatGap;
+    // a trail of loose fish between choices: something to steer for, sometimes away from the better lane
+    const fz = z + (p === 'u' ? 34 : p === 'h2' || p === 'gh' ? 24 : 15), fx = (R() - 0.5) * 6, fb = (R() - 0.5) * 3.4;
+    for (let i = 0; i < 6; i++) put(fz + i * 1.5, { k: 'fish', x: clamp(fx + Math.sin(i * 0.6) * fb, -3.9, 3.9) });
+    D += p === 'u' ? CFG.beatGap + 6 : p === 'h2' || p === 'gh' ? CFG.beatGap + 5 : easy ? CFG.beatGap - 5 : CFG.beatGap;
   }
   // Spread the level's catch over everything killable; the boss carries a third.
-  const wt = o => o.k === 'mob' ? (o.t === 'brute' ? 9 : o.t === 'urchin' ? 4 : 1) : 0;
+  const wt = o => o.k === 'fish' ? 0.8 : o.k === 'mob' ? (o.t === 'brute' ? 9 : o.t === 'urchin' ? 4 : 1) : 0;
   const tot = out.reduce((s, o) => s + wt(o), 0) || 1;
   let acc = 0;
   out.sort((a, b) => a.at - b.at);
@@ -111,12 +114,12 @@ function createRun(opt) {
   const load = opt.load, st = loadStats(load), level = opt.level;
   const S = {
     mode: opt.mode, level, seed: opt.seed, load, stage: 0, t: 0, dist: 0, x: 0, tx: 0, n: st.n, peak: st.n, rate: st.rate, dmg: st.dmg, recruit: st.recruit,
-    frenzy: 0, shield: 0, score: 0, catch: 0, kills: 0, state: 'run', ents: [], bullets: [], pool: [], act: [], zones: [], shots: [], boss: null, ev: [], fire: 0, vol: 0, qi: 0,
+    frenzy: 0, shield: 0, score: 0, catch: 0, kills: 0, state: 'run', ents: [], bullets: [], pool: [], act: [], zones: [], shots: [], boss: null, ev: [], fire: 0, vol: 0, bite: 0, qi: 0,
     bossKills: 0, revived: false, lockScore: null, BR: rng(opt.seed ^ 0xB055),
   };
   const pl = opt.mode === 'level' && !opt.fixedPar ? parLoad(level) : (opt.par || load), ps = loadStats(pl);
   S.par = { n: ps.n, rate: ps.rate, dmg: ps.dmg, recruit: ps.recruit };
-  S.stageData = genStage(level, opt.seed, S.par, 40);
+  S.stageData = genStage(level, opt.seed, S.par, CFG.firstBeat);
   S.q = S.stageData.list; S.endDist = S.stageData.boss.at;
   return S;
 }
@@ -136,7 +139,7 @@ function simStep(S) {
 
   const lose = (k, x, why) => {
     if (S.shield > 0 || k <= 0) return;
-    k = Math.min(S.n, Math.round(k)); S.n -= k; ev.push({ k: 'lose', v: k, x, why });
+    S.bite += k; k = Math.min(S.n, Math.floor(S.bite + 1e-6)); if (k < 1) return; S.bite = 0; S.n -= k; ev.push({ k: 'lose', v: k, x, why });
     if (S.n <= 0) { S.n = 0; S.state = 'dead'; S.deathBy = why; ev.push({ k: 'dead' }); }
   };
   const gain = (k, x, z) => { k = Math.round(k); S.n = Math.min(CFG.maxCrew, S.n + k); S.peak = Math.max(S.peak, S.n); ev.push({ k: 'gain', v: k, x, z: z || 0 }); };
@@ -162,17 +165,14 @@ function simStep(S) {
   // guns
   const fr = S.frenzy > 0, G = CFG.gun;
   const vr = Math.min(G.maxVolleys, G.volleys * S.rate * (fr ? G.frenzyRate : 1));
-  S.fire += dt * vr;
-  if (S.fire >= 1) {
+  // Bullets leave one at a time across the whole crowd, so fire is a steady stream, not a pulse.
+  const k = Math.min(S.n, 5 + Math.floor(Math.sqrt(S.n) * 1.1)), each = crewDps(S.n, S.rate * (fr ? G.frenzyRate : 1), S.dmg * (fr ? G.frenzyDmg : 1)) / (vr * k);
+  S.fire = Math.min(S.fire + dt * vr * k, 8);
+  if (S.fire >= 1) ev.push({ k: 'shoot', v: k });
+  while (S.fire >= 1) {
     S.fire -= 1; S.vol++;
-    const k = Math.min(S.n, 5 + Math.floor(Math.sqrt(S.n) * 1.1));
-    const total = crewDps(S.n, S.rate * (fr ? G.frenzyRate : 1), S.dmg * (fr ? G.frenzyDmg : 1)) / vr;
-    const j = (S.vol * 0.618) % 1;
-    for (let i = 0; i < k; i++) {
-      const u = k === 1 ? 0 : ((i + j) / k) * 2 - 1;
-      const b = S.pool.pop() || {}; b.x = clamp(S.x + u * r * 0.96, -W, W); b.z = 0.6 + (1 - u * u) * 0.5; b.d = total / k; b.f = fr; b.dead = false; S.bullets.push(b);
-    }
-    ev.push({ k: 'shoot', v: k });
+    const u = S.n === 1 ? 0 : ((S.vol * 0.6180339) % 1) * 2 - 1, b = S.pool.pop() || {};
+    b.x = clamp(S.x + u * r * 0.96, -W, W); b.z = 0.6 + (1 - u * u) * 0.5; b.d = each; b.f = fr; b.dead = false; S.bullets.push(b);
   }
 
   // enemies and objects
@@ -183,6 +183,7 @@ function simStep(S) {
       e.at -= e.vz * dt; z = e.at - S.dist;
       if (e.hx && z < 30) { const dx = S.x - e.x; const want = Math.sign(dx) * Math.min(Math.abs(dx), 1) * e.hx * (z < 9 ? 1.7 : 1); e.x = clamp(e.x + want * dt, -W + 0.3, W - 0.3); }
     }
+    if (e.k === 'fish') { if (z < 0.7) { e.dead = true; if (e.x > L - 0.45 && e.x < Rr + 0.45) { S.catch += e.loot || 0; pts(CFG.score.fish); ev.push({ k: 'fish', x: e.x }); } } continue; }
     if (e.k === 'gate') {
       if (z <= 0) { e.dead = true; const inn = Math.abs(S.x - e.x) <= e.w + 0.12 && !(S.lastPair === e.pair);
         if (inn) { S.lastPair = e.pair;
@@ -205,7 +206,7 @@ function simStep(S) {
   // bullets
   const B = S.bullets, sp = G.bulletSpeed * dt, bo = S.boss;
   const act = S.act; act.length = 0;
-  for (const e of S.ents) if (!e.dead && !(e.k === 'gate' && e.g === 'mul') && e.at - S.dist < G.range + 2) act.push(e);
+  for (const e of S.ents) if (!e.dead && e.k !== 'fish' && !(e.k === 'gate' && e.g === 'mul') && e.at - S.dist < G.range + 2) act.push(e);
   for (let i = 0; i < B.length; i++) {
     const b = B[i], z0 = b.z; b.z += sp;
     let best = null, bz = 1e9;
@@ -308,7 +309,7 @@ function stepBoss(S, dt, L, Rr, lose) {
 function reviveRun(S) {
   S.revived = true; if (S.lockScore === null) S.lockScore = S.score;
   S.n = Math.max(CFG.revive.min, Math.ceil(S.peak * CFG.revive.frac)); S.shield = CFG.revive.shield; S.zones.length = 0; S.shots.length = 0;
-  S.ents = S.ents.filter(e => e.k === 'gate' || e.at - S.dist > 14); S.state = S.boss ? 'boss' : 'run';
+  S.ents = S.ents.filter(e => e.k === 'gate' || e.k === 'fish' || e.at - S.dist > 14); S.state = S.boss ? 'boss' : 'run';
 }
 const runProgress = S => clamp(S.dist / (S.stageData.boss.at - CFG.boss.z - 14), 0, 1);
 const shareScore = S => S.lockScore === null ? S.score : S.lockScore;

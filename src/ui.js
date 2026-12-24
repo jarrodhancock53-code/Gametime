@@ -10,7 +10,7 @@ const I = {
   recipe: SV('<path d="M8 30h48c0 14-10 24-24 24S8 44 8 30Z" fill="#fff"/><path d="M12 30c4-9 36-9 40 0" fill="#ffb35c"/><path d="M24 14c-3-4 3-5 0-10M38 14c-3-4 3-5 0-10"/>'),
   net: SV('<path d="M12 10h40l-7 34a13 13 0 0 1-26 0Z" fill="#c9ecff"/><path d="m16 24 32 14M48 24 16 38M32 10v46" stroke-width="3"/>'),
   coin: '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#ffc928" stroke="#22304a" stroke-width="5"/><circle cx="32" cy="32" r="15" fill="none" stroke="#e39a12" stroke-width="5"/></svg>',
-  fish: '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true" stroke="#22304a" stroke-width="4.5" stroke-linejoin="round"><path d="M16 32 4 20v24Z" fill="#ff8a4c"/><ellipse cx="36" cy="32" rx="23" ry="15" fill="#ff8a4c"/><circle cx="48" cy="28" r="3" fill="#22304a"/></svg>',
+  fish: '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true" stroke="#22304a" stroke-width="4.5" stroke-linejoin="round"><path d="M16 32 4 20v24Z" fill="#2fbdf5"/><ellipse cx="36" cy="32" rx="23" ry="15" fill="#2fbdf5"/><circle cx="48" cy="28" r="3" fill="#22304a"/></svg>',
   star: '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="m32 5 8 18 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z" fill="#ffe05a" stroke="#22304a" stroke-width="4" stroke-linejoin="round"/></svg>',
   dock: SV('<path d="M8 26h48v30H8z" fill="#fff"/><path d="M5 26 11 9h42l6 17z" fill="#ef4444"/><path d="M22 9l-3 17M42 9l3 17"/><path d="M8 40h48v16H8z" fill="#1f9cf0"/>'),
   daily: SV('<rect x="8" y="12" width="48" height="44" rx="8" fill="#fff"/><path d="M8 26h48V20a8 8 0 0 0-8-8H16a8 8 0 0 0-8 8z" fill="#f0483e"/><path d="M20 6v10M44 6v10"/><path d="m32 31 3 7 7 .6-5.500 5 1.700 7L32 47l-6 3.600 1.600-7-5.500-5L29 38z" fill="#ffc928" stroke-width="3"/>'),
@@ -24,7 +24,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const dailySeed = s => { let h = 2166136261; for (const c of 'chowder' + s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) & 0xFFFFF; };
 
 const UI = (() => {
-  let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null, guard = 0;
+  let S = null, scr = 'ready', cur = null, acc = 0, lastT = 0, paused = false, drag = null, overT = 0, hudC = {}, handT = 0, passed = false, res = null, uiT = 0, pend = null, guard = 0, hintT = 0, lastUp = null;
   const D = () => Store.d, snap = () => { const u = D().up; return { crew: u.crew, dmg: u.dmg, rate: u.rate }; };
   const adsOK = () => Money.ready(D().runs);
   const canBuy = k => D().up[k] < CFG.up[k].max && D().coins >= upCost(k, D().up[k]);
@@ -37,7 +37,7 @@ const UI = (() => {
 
   function begin(o, live = true) {
     cur = o; const par = o.mode === 'endless' ? CFG.endless.par : o.load; S = createRun({ mode: o.mode, level: o.level, seed: o.seed, load: o.load, par });
-    View.start(S, D().skin, themeOf(o)); acc = 0; overT = 0; passed = false; res = null; paused = false; hudC = {}; scr = live ? 'run' : 'ready'; drag = null; Snd.setMode(live ? 1 : 0); live ? hud() : ready();
+    View.start(S, D().skin, themeOf(o)); acc = 0; overT = 0; passed = false; res = null; paused = false; hudC = {}; scr = live ? 'run' : 'ready'; drag = null; Snd.setMode(live ? 1 : 0); live ? hud() : ready(); if (live && o.mode !== 'daily' && !o.target) { const u = snap(), t = u.crew + u.dmg + u.rate; if (lastUp !== null && t > lastUp) { tip('Squad upgraded!'); View.power(); } lastUp = t; }
   }
   function hud() {
     ui.innerHTML = `<div id="vig"></div><div id="hud"><div id="prog"><i></i><b></b></div><div class="r"><button class="rnd" data-a="mute" aria-label="Sound">${D().mute ? I.off : I.on}</button><button class="rnd" data-a="pause" aria-label="Pause">${I.pause}</button></div><div id="stat"><span class="pill">${I.star}<span id="sc">0</span></span><span class="pill">${I.fish}<span id="ca">0</span></span>${cur.target ? `<span class="pill" id="target">Beat ${esc(cur.target.name)}: ${num(cur.target.score)}</span>` : cur.mode === 'daily' && D().daily.day === today() && D().daily.best ? `<span class="pill" id="target">Your best: ${num(D().daily.best)}</span>` : ''}</div></div><div id="tip" class="out"></div>${D().runs === 0 ? `<div id="hand" class="out">${I.hand}Drag</div>` : ''}`; handT = 0;
@@ -61,6 +61,7 @@ const UI = (() => {
     if (!win && cur.mode === 'level') { S.bestProg = runProgress(S); }
     guard = performance.now() + 280; Store.save(); res = { win, sc, best, isBest, got, unlocked, doubled: res ? res.doubled : false }; results();
   }
+  const how = () => S.boss ? .74 + .26 * (1 - S.boss.hp / S.boss.hp0) : runProgress(S) * .74;
   function lossLine() {
     if (S.boss) { const p = Math.max(1, Math.ceil(S.boss.hp / S.boss.hp0 * 100)); return [p <= 20 ? 'So close!' : p < 60 ? 'Almost!' : 'Good fight!', `${BOSS_INFO[S.boss.kind].name} had ${p}% health left`]; }
     if (cur.mode === 'endless') return ['Washed out!', `You sank ${S.bossKills} boss${S.bossKills === 1 ? '' : 'es'}`];
@@ -74,7 +75,7 @@ const UI = (() => {
     let vs = ''; if (cur.target) { const df = r.sc - cur.target.score; vs = df > 0 ? `You beat ${esc(cur.target.name)} by ${num(df)}!` : df === 0 ? `Dead even with ${esc(cur.target.name)}!` : `${esc(cur.target.name)} leads by ${num(-df)}`; }
     const canRev = !r.win && !S.revived && adsOK() && !cur.target && cur.mode !== 'daily', dbl = adsOK() && !r.doubled && r.got > 0;
     const again = cur.target || cur.mode === 'daily' ? 'Play again' : r.win ? (allDone() ? 'Endless Tide' : 'Next pier') : 'Try again';
-    ui.innerHTML = `<div class="big out">${h}<small>${vs || sub}</small></div><div class="sheet" id="res"><div class="nums"><div>${num(r.sc)}<small>Score</small></div><div>${num(Math.max(r.best, r.sc))}<small>Best</small></div><div>${I.fish} ${num(S.banked * (r.doubled ? 2 : 1))}<small>Catch</small></div></div>
+    ui.innerHTML = `<div class="big out">${h}<small>${vs || sub}</small></div><div class="sheet" id="res">${!r.win && cur.mode !== 'endless' ? `<div class="how" aria-hidden="true"><i style="width:${how() * 100}%"></i><b style="left:74%"></b><span>Boss</span></div>` : ''}<div class="nums"><div>${num(r.sc)}<small>Score</small></div><div>${num(Math.max(r.best, r.sc))}<small>Best</small></div><div>${I.fish} ${num(S.banked * (r.doubled ? 2 : 1))}<small>Catch</small></div></div>
 <div class="coinbar"><span id="next"></span><span class="pill">${I.coin}<span id="coins">0</span></span></div><div class="ups">${['crew', 'dmg', 'rate'].map(k => upCard(k)).join('')}</div>
 ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="revive">${I.play}Revive</button>` : ''}${dbl ? `<button class="btn ad" data-a="double">${I.play}Double catch</button>` : ''}</div>` : ''}
 <button class="btn go" data-a="again">${again}</button><div class="row"><button class="btn pale" data-a="dock">Dock</button><button class="btn gold" data-a="challenge" style="flex:1.7">Challenge a friend</button></div></div>`; live();
@@ -139,12 +140,16 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('.scroll,input')) e.preventDefault(); }, { passive: false });
   for (const n of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => { if (!(e.target.closest && e.target.closest('input,.code'))) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (scr === 'ready' && /Arrow|Space/.test(e.code)) begin(cur); if (e.key === 'ArrowLeft') S.tx -= 1.2; if (e.key === 'ArrowRight') S.tx += 1.2; if (e.key === 'Escape') pause(!paused); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); Snd.pause(); Store.save(); } else { Snd.resume(); const c = Dock.offline(); if (c >= 1 && scr !== 'run') toast(`The dock earned ${num(c)} coins`); lastT = performance.now(); } }); addEventListener('pagehide', () => Store.save());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); Snd.pause(); Store.save(); } else { Snd.resume(); const c = Dock.offline(); if (c >= 1 && scr !== 'run') toast(`The dock earned ${num(c)} coins`); lastT = performance.now(); } }); document.addEventListener('focusout', () => setTimeout(() => window.scrollTo(0, 0), 60)); addEventListener('pagehide', () => Store.save());
   addEventListener('resize', () => GLR.resize()); addEventListener('orientationchange', () => setTimeout(() => GLR.resize(), 200));
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && scr !== 'run') useCode(h); });
 
   View.onEvent = e => { if (e.k === 'boss') tip(BOSS_INFO[e.kind].name + '!'); if (e.k === 'bossland' && S.boss) tip(BOSS_INFO[S.boss.kind].tip); if (e.k === 'bossdie' && S.mode === 'endless') tip('The tide rises!'); };
+  // One short hint the first time each thing shows up, then never again.
+  const HINT = [['neg', e => e.k === 'gate' && e.g === 'add' && e.v < 0, 'Shoot red gates up!'], ['urchin', e => e.t === 'urchin', 'Dodge the urchins!'], ['barrel', e => e.k === 'barrel', 'Shoot the barrel!'], ['cage', e => e.k === 'cage', 'Break the cage!'], ['brute', e => e.t === 'brute', 'Big one! Focus fire!']];
+  function hints() { const seen = D().seen || (D().seen = {}); for (const [k, f, t] of HINT) if (!seen[k] && S.ents.some(e => e.at - S.dist < 40 && f(e))) { seen[k] = 1; tip(t); return; } }
   function hudTick(dt) {
+    hintT += dt; if (hintT > .3) { hintT = 0; hints(); }
     const h = hudC, set = (id, v) => { if (h[id] !== v) { h[id] = v; const e = $(id); if (e) e.textContent = v; } }; set('#sc', num(S.score)); set('#ca', num(S.catch)); const b = S.boss, f = b ? clamp(b.hp / b.hp0, 0, 1) : runProgress(S); const pr = $('#prog'); if (pr) { const q = Math.round(f * 200); if (h.f !== q) { h.f = q; pr.firstChild.style.transform = `scaleX(${f})`; } if (h.b !== !!b) { h.b = !!b; pr.classList.toggle('boss', !!b); } set('#prog b', b ? BOSS_INFO[b.kind].name : S.mode === 'endless' ? `Wave ${S.stage + 1}` : runName(cur)); }
     const t = targetScore(); if (t && !passed && S.score > t) { passed = true; const e = $('#target'); if (e) { e.classList.add('beat'); e.textContent = cur.target ? `You passed ${cur.target.name}!` : 'New best!'; } tip('In the lead!'); Snd.power(); }
     handT += dt; const hd = $('#hand'); if (hd && handT > 5) hd.remove(); const v = $('#vig'); if (v) { const k = S.n > 0 && S.n < S.peak * .25 && S.peak > 8 ? .35 : 0; if (h.v !== k) { h.v = k; v.style.opacity = k; } }

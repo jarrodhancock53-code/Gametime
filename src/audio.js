@@ -24,13 +24,14 @@ const Snd = (() => {
       if (!muted) { if (i % 4 === 0 || (mode === 2 && i % 4 === 3)) tone(hz(c[0]) * (i === 8 ? 1.5 : 1), hz(c[0]) * (i === 8 ? 1.5 : 1), 0.24, 0.55, 'triangle', at, mus); if (i % 2 === 0 || (mode && (i * 7 + bar) % 5 === 0)) pluck(c[ME[(i + bar * 3) & 15]] + (i > 9 ? 12 : 0), mode ? 0.24 : 0.16, at, mus, 0.22); if (mode && i % 2) hiss(7000, 6000, 0.04, 0.12, 1, 'highpass', at, mus); if (mode && i % 8 === 4) hiss(1800, 900, 0.1, 0.3, 0.8, 'bandpass', at, mus); if (mode === 2 && i % 4 === 0) tone(120, 45, 0.14, 0.8, 'sine', at, mus); }
       nextT += sp; step++; }
   }
-  let combo = 0, comboT = 0;
+  let fc = 0, fT = 0, combo = 0, comboT = 0;
   return {
     init, setMode: m => { mode = m; }, get muted() { return muted; }, get state() { return ac ? ac.state : 'none'; },
     mute(v) { muted = v; if (out) out.gain.setTargetAtTime(v ? 0 : 0.8, ac.currentTime, 0.02); }, pause() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}); }, resume() { if (ac) ac.resume().catch(() => {}); },
     shoot(n, fr) { if (ok('sh', 0.075)) { const v = 0.05 + Math.min(0.07, n * 0.004); tone(fr ? 900 : 620 + Math.random() * 80, 170, 0.07, v, 'square'); hiss(3200, 900, 0.05, v * 1.1); } },
     hit() { if (ok('hit', 0.045)) hiss(2400, 1100, 0.035, 0.07, 2); },
     kill() { if (!ac) return; const t = ac.currentTime; combo = t - comboT < 0.5 ? Math.min(14, combo + 1) : 0; comboT = t; if (ok('k', 0.04)) { tone(320 + combo * 32, 90, 0.11, 0.17, 'triangle'); hiss(1500, 300, 0.09, 0.16); } },
+    fish() { if (ok('fi', 0.04)) { const t = ac.currentTime; fc = t - fT < 0.6 ? Math.min(9, fc + 1) : 0; fT = t; pluck(79 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][fc], 0.13, 0, out, 0.14); } },
     smash() { if (ok('cr', 0.05)) { hiss(900, 160, 0.26, 0.5, 0.7); tone(190, 50, 0.22, 0.4, 'triangle'); } }, boom() { if (ok('bo', 0.08)) { hiss(700, 60, 0.6, 0.8, 0.5, 'lowpass'); tone(110, 28, 0.5, 0.7); } },
     gate(good) { if (ok('g', 0.1)) { if (good) [0, 4, 7, 12].forEach((n, i) => pluck(72 + n, 0.22, i * 0.05)); else { tone(260, 90, 0.35, 0.25, 'sawtooth'); tone(200, 70, 0.35, 0.2, 'square', 0.06); } } },
     tick(p) { if (ok('t', 0.05)) tone(700 + p * 700, 760 + p * 760, 0.05, 0.07, 'sine'); }, power() { if (ok('p', 0.1)) { [0, 7, 12, 16].forEach((n, i) => pluck(69 + n, 0.2, i * 0.045)); hiss(500, 5000, 0.3, 0.12); } },

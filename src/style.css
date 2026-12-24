@@ -88,3 +88,8 @@ label{font-size:17px;color:#5a6680;display:block}label input{margin-top:4px}
 .hide{display:none!important}
 @media(max-height:700px){.btn.go{min-height:60px;font-size:26px}.up{min-height:104px}.big{font-size:42px;top:calc(var(--st) + 44px)}#ready h1{margin-top:46px;font-size:58px}}
 @media(prefers-reduced-motion:reduce){.up.can{animation:none}}
+.how{position:relative;height:26px;border-radius:14px;background:#e6d5ae;border:3px solid var(--ink);overflow:hidden}
+.how i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe066,#ffb11a);animation:grow .7s cubic-bezier(.2,.9,.4,1)}
+.how b{position:absolute;top:0;bottom:0;width:4px;background:var(--ink)}
+.how span{position:absolute;right:8px;top:0;line-height:20px;font-size:15px}
+@keyframes grow{from{width:0}}

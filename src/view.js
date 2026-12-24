@@ -42,6 +42,7 @@ const View = (() => {
         case 'rate': rateFx = 1; pop('FASTER +' + e.v + '%', e.x * .5, 3, z - .5, .8, GOLD, { life: 1 }); Snd.power(); break;
         case 'frenzy': Snd.frenzy(); shake = .25; pop('HOT SAUCE!', 0, 4, -4, 1.15, [1, .55, .15], { life: 1.3, vy: 1.2 }); break;
         case 'lose': { hurtFx = Math.min(1, hurtFx + .35 + e.v / 30); Snd.hurt(); shake = Math.max(shake, Math.min(.45, .1 + e.v * .02)); pop('-' + e.v, e.x, 2.4, .5, Math.min(1.5, .75 + e.v * .02), BAD, { life: .8 }); let k = Math.min(e.v, 14); for (let i = 0; i < k; i++) p({ x: e.x + rnd(-1, 1), y: .6, z: rnd(-.5, 1.5), vx: rnd(-6, 6), vy: rnd(6, 11), vz: rnd(-1, 4), g: -22, life: .9, s: 1, mesh: 1, vr: rnd(-12, 12) }); removeNear(e.x, e.v); break; }
+        case 'fish': Snd.fish(); p({ x: e.x, y: .7, z: 0, vy: 5, life: .8, s: .8, s1: .5, u: A.ifish, home: 1 }); break;
         case 'bump': { const c = COL[e.e.t || e.e.k]; burst(e.x, .6, 0, 8, c, 6, .28); if (e.e.k !== 'mob') Snd.smash(); break; }
         case 'boss': Snd.roar(); Snd.setMode(2); shake = .3; break;
         case 'bossland': shake = .5; Snd.slam(); ringFx(0, -CFG.boss.z, 6, [1, 1, 1], .5); burst(0, .3, -CFG.boss.z, 18, [1, 1, 1], 8, .4); break;
@@ -66,7 +67,7 @@ const View = (() => {
       const a = i * 2.39996, q = Math.sqrt((i + (n < 2 ? 0 : .3)) / n); const tx = clamp(rx + Math.cos(a) * q * r * .93, -W, W), tz = Math.sin(a) * q * rz + zc * (n > 3 ? 1 : 0);
       const k = 1 - Math.exp(-dt * (13 + (i % 7) * 1.6)); cx[i] += (tx - cx[i]) * k; cz[i] += (tz - cz[i]) * k; cs[i] += (1 - cs[i]) * (1 - Math.exp(-dt * 10));
       const ph = time * 13 + i * 1.7, s = base * (cs[i] < .98 ? cs[i] * (1 + (1 - cs[i]) * .8) : 1) * (1 + crowdPop * .12), y = jump ? Math.abs(Math.sin(time * 7 + i)) * .7 : Math.abs(Math.sin(ph * .5)) * .07;
-      const kick = recoil * ((i * 7 + S.vol * 3) % 5 < 2 ? .16 : .03);
+      const kick = recoil * Math.max(0, Math.sin(time * 34 + i * 2.4)) * .13;
       const sh = S.shield > 0 ? (Math.sin(time * 24) > 0 ? .7 : 0) : hurtFx * .25;
       G.add(otter, cx[i], y, cz[i] + kick, jump ? Math.sin(i) * .4 + 3.14 * Math.min(1, cheer * 2) : lean, s, s * (1 - kick * .4), s, lean * .8 + Math.sin(ph * .5) * .05 * run, 1, 1, 1, sh, ph, run * .14, 0);
       G.sprite(A.shadow, cx[i], .03, cz[i] + .06, .82 * s, .72 * s, .05, .05, .2, .3, 1);
@@ -76,6 +77,7 @@ const View = (() => {
   const lab = (e, t, x, y, z, s, col) => G.text(t, x, y, z, s, col[0], col[1], col[2], 1, 0, .03);
   function drawEnt(e, z, dt) {
     const gz = -z, f = e.hitT ? clamp(1 - (S.t - e.hitT) * 9, 0, 1) : 0, ph = time * 12 + e.id * 1.9;
+    if (e.k === 'fish') { G.add(M3.fish, e.x, .62 + Math.sin(time * 5 + e.id) * .12, gz, time * 2.5 + e.id, 1.7, 1.7, 1.7, .3, 1, 1, 1, .1, 0, 0, 0); G.sprite(A.shadow, e.x, .03, gz, .9, .7, .05, .05, .2, .3, 1); return; }
     if (e.k === 'mob') {
       const t = e.t, sq = 1 - f * .12;
       if (t === 'urchin') { G.add(M3.urchin, e.x, .85, gz, 0, 1.2, 1.2, 1.2, 0, 1, 1, 1, f, 0, 0, time * 9); G.sprite(A.shadow, e.x, .03, gz, 2.1, 1.7, .05, .05, .2, .4, 1); if (z > 4) G.sprite(A.chev, e.x, .05, gz + 2.2 + (time * 4 % 1.4), 1.2, 1.2, 1, .25, .3, .7, 1, 0, 3.1416); return; }
@@ -87,10 +89,10 @@ const View = (() => {
       for (const s of [-1, 1]) G.add(M3.cyl, e.x + s * e.w, 1.3, gz, 0, .13, 2.6, .13, 0, c[0], c[1], c[2], f * .5, 0, 0, 0);
       G.sprite(A.gate, e.x, 1.55, gz, w * sc, 2.35 * sc, c[0], c[1], c[2], .86 + f * .14, 2); G.sprite(A.panel, e.x, .04, gz + .7, w, 1.2, c[0], c[1], c[2], .5, 1);
       const tx = e.g === 'mul' ? '×' + e.v : (v >= 0 ? '+' : '-') + Math.abs(v) + (e.g === 'rate' ? '%' : ''); const ic = e.g === 'rate' ? A.irate : A.iotter;
-      G.sprite(ic, e.x, 2.55, gz + .1, .95, .95, 1, 1, 1, 1, 2, 0, 0, .012); G.text(tx, e.x, 1.4, gz + .12, (tx.length > 4 ? 1.05 : 1.35) * (1 + f * .16), 1, 1, 1, 1, 2, .014);
+      G.sprite(ic, e.x, 2.62, gz + .1, 1.2, 1.2, 1, 1, 1, 1, 2, 0, 0, .012); G.text(tx, e.x, 1.4, gz + .12, (tx.length > 4 ? 1.2 : 1.5) * (1 + f * .16), 1, 1, 1, 1, 2, .014);
     } else if (e.k === 'crate') {
       G.add(M3.crate, e.x, 0, gz, 0, 1.16 * (1 + f * .05), 1.05 * (1 - f * .05), 1, 0, 1, 1, 1, f * .7, 0, 0, 0); G.sprite(A.shadow, e.x, .03, gz + .2, 3.2, 2.2, .05, .05, .2, .35, 1);
-      const ic = { crew: A.iotter, rate: A.irate, sauce: A.isauce, loot: A.ifish }[e.c]; const b = Math.sin(time * 3 + e.x) * .1; G.sprite(A.glow, e.x, 3.0 + b, gz, 2.8, 2.8, 1, .95, .6, .5, 0, 1); G.sprite(ic, e.x, 3.0 + b, gz + .1, 1.35, 1.35, 1, 1, 1, 1, 0, 0, 0, .02); if (e.c !== 'sauce') G.text('+' + (e.c === 'crew' ? Math.round(e.v * S.recruit) : e.v) + (e.c === 'rate' ? '%' : ''), e.x + .15, 2.35 + b, gz + .2, .62, 1, 1, 1, 1, 0, .03);
+      const ic = { crew: A.iotter, rate: A.irate, sauce: A.isauce, loot: A.ifish }[e.c]; const b = Math.sin(time * 3 + e.x) * .1; G.sprite(A.glow, e.x, 3.0 + b, gz, 2.8, 2.8, 1, .95, .6, .5, 0, 1); G.sprite(ic, e.x - .1, 3.1 + b, gz + .1, 1.6, 1.6, 1, 1, 1, 1, 0, 0, 0, .02); if (e.c !== 'sauce') G.text('+' + (e.c === 'crew' ? Math.round(e.v * S.recruit) : e.v) + (e.c === 'rate' ? '%' : ''), e.x + .35, 2.32 + b, gz + .2, .8, 1, 1, 1, 1, 0, .03);
       G.text(fmt(e.hp), e.x, 1.02, gz + .82, 1.12, 1, 1, 1, 1, 2, .012);
     } else if (e.k === 'cage') {
       G.add(M3.cage, e.x, 0, gz, 0, 1, 1 - f * .04, 1, 0, 1, 1, 1, f * .7, 0, 0, 0); for (let i = 0; i < 6; i++) G.add(otter, e.x - .85 + (i % 3) * .85, .16 + Math.abs(Math.sin(time * 6 + i * 1.3)) * .25, gz + .4 - (i > 2 ? .9 : 0), 3.14, .95, .95, .95, 0, 1, 1, 1, 0, 0, 0, 0);
@@ -117,7 +119,9 @@ const View = (() => {
       strip(A.white, x, .06, -5, w, 21, 1, .16, .18, bl * k * .62); strip(A.white, x, .07, -5, w * u, 21, 1, .08, .1, .34 * k); for (const s of [a, b]) strip(A.white, s, .08, -5, .14, 21, 1, 1, 1, .8 * k); if (!hot) G.text('!', x, 1.4 + Math.sin(time * 12) * .15, -8.5, 2.4, 1, .95, .3, 1, 0, .05);
       if (z.kind === 'squid') { const up = Math.min(1, u * 1.5), dn = hot ? 1 : u > .86 ? (u - .86) / .14 : 0; G.add(M3.tent, z.x, -1.2 + up * 1.2 - (1 - k) * 4, -5.5, 0, 1.5, 1.5 * up + .01, 1.5, Math.sin(time * 6 + z.x) * .08 * (1 - dn), 1, 1, 1, 0, 0, 0, dn * dn * 1.45); }
     }
-    for (const q of S.shots) if (q.z < CFG.boss.z - 1) { G.add(M3.ball, q.x, .7, -q.z, 0, .28, .28, .5, 0, 1, .5, .1, .2, 0, 0, 0); G.sprite(A.glow, q.x, .7, -q.z, 1.3, 1.3, 1, .4, .1, .6, 0, 1); G.sprite(A.shadow, q.x, .03, -q.z, .8, .8, .05, .05, .2, .35, 1); }
+    const sh = S.shots.length ? S.shots.reduce((a, c) => c.z < a.z ? c : a) : null;
+    if (sh) { const a = .3 + Math.sin(time * 14) * .08; strip(A.white, sh.gap, .06, -5, 3.3, 21, .25, 1, .45, a); for (let i = 0; i < 4; i++) G.sprite(A.chev, sh.gap, .09, 1 - i * 3.6 - (time * 5 % 3.6), 1.5, 1.5, .8, 1, .85, .9, 1); }
+    for (const q of S.shots) if (q.z < CFG.boss.z - 1) { G.add(M3.ball, q.x, .7, -q.z, 0, .38, .38, .62, 0, 1, .42, .08, .25, 0, 0, 0); G.sprite(A.glow, q.x, .7, -q.z, 1.8, 1.8, 1, .4, .1, .6, 0, 1); G.sprite(A.shadow, q.x, .03, -q.z, .8, .8, .05, .05, .2, .35, 1); }
   }
   function world(sc) {
     const e = Math.floor(sc); for (let i = -8; i < 66; i++) { const id = e + i, z = -(id - sc), h = ((id * 7919) % 13 + 13) % 13 / 13, c = deck[id & 1], l = .93 + h * .1; G.add(M3.box, (h - .5) * .12, -.13, z, 0, CFG.road * 2 + .5, .26, .93, 0, c[0] * l, c[1] * l, c[2] * l, 0, 0, 0, 0); }
@@ -143,11 +147,11 @@ const View = (() => {
     if (!S) return 1; events(); let ts = 1; if (freeze > 0) { freeze -= dt; ts = 0; } else if (slowT > 0) { slowT -= dt; ts = slow; } const vd = dt * (ts || .05); time += vd; if (cheer > 0) cheer += dt; if (deadT > 0) deadT += dt; hurtFx *= Math.exp(-dt * 6); rateFx *= Math.exp(-dt * 3);
     const live = S.state === 'run' || S.state === 'boss', ex = live && ts ? acc : 0, rd = S.dist + ex * CFG.speed, rx = S.x + (S.vx || 0) * ex * (live ? 1 : 0);
     G.env.time = time; G.env.scroll = rd; G.begin(); camera(dt, rx); world(rd); if (live) drawZones(); const n = crowd(vd, rx); for (const e of S.ents) { const z = e.at - rd; if (z < CFG.spawnZ && z > -7) drawEnt(e, z, dt); } if (S.boss) drawBoss(S.boss, dt);
-    const tier = Math.min(5, Math.floor((S.dmg - 1) / .4)), bc = S.frenzy > 0 ? [1, .55, .12] : [[1, .93, .5], [.55, 1, .6], [.45, .85, 1], [.8, .6, 1], [1, .5, .75], [1, .4, .3]][tier], bs = 1 + tier * .1 + (S.frenzy > 0 ? .45 : 0); if (S.state !== 'win') for (const b of S.bullets) { const z = -(b.z + ex * CFG.gun.bulletSpeed); G.add(M3.bolt, b.x, .72, z, 0, bs, bs, bs * 1.15, 0, bc[0], bc[1], bc[2], 0, 0, 0, 0); G.sprite(A.streak, b.x, .6, z + .7, .55 * bs, 2.6, bc[0], bc[1], bc[2], .75, 1, 1); if (b.z < 1.9) G.sprite(A.glow, b.x, .7, -.9, 1.1 * bs, 1.1 * bs, 1, .85, .4, .8, 0, 1); }
+    const tier = Math.min(5, Math.floor((S.dmg - 1) / .4)), bc = S.frenzy > 0 ? [1, .28, .05] : [[1, .6, .05], [.05, .55, 1], [.55, .2, 1], [1, .12, .5], [.05, .7, .35], [.95, .1, .1]][tier], bs = 1.25 + tier * .1 + (S.frenzy > 0 ? .45 : 0); if (S.state !== 'win') for (const b of S.bullets) { const z = -(b.z + ex * CFG.gun.bulletSpeed); G.add(M3.bolt, b.x, .72, z, 0, bs, bs, bs * 1.15, 0, bc[0], bc[1], bc[2], 0, 0, 0, 0); G.sprite(A.streak, b.x, .6, z + .9, .6 * bs, 2.4, bc[0], bc[1], bc[2], .7, 1, .25); if (b.z < 1.9) G.sprite(A.glow, b.x, .7, -.9, 1.1 * bs, 1.1 * bs, 1, .85, .4, .8, 0, 1); }
     if (bossFx) { bossFx.t += vd; const b = bossFx, u = b.t / .9; if (u < 1) { const m = { crab: 'bcrab', puffer: 'bpuffer', squid: 'bsquid', angler: 'bangler' }[b.kind], s = (b.kind === 'crab' ? 5.4 : 2.3) * (1 + u * .5) * (u > .6 ? (1 - u) / .4 : 1); G.add(M3[m], b.x + Math.sin(time * 70) * .15, 1.5 + u * 3, b.z, u * 9, s, s, s, u * 2, 1, 1, 1, .5 + Math.sin(time * 50) * .5, 0, 0, 0); if (Math.random() < .5) burst(b.x + rnd(-2, 2), rnd(1, 4), b.z, 4, GOLD, 8, .4); } else bossFx = null; }
     if (S.n > 0 && live) { const s = 1.12 + crowdPop * .5, y = 2.0; G.text(String(S.n), rx, y, -1.5, s, 1, 1, hurtFx > .3 ? .4 : 1, 1, 0, .05); }
     if (S.frenzy > 0) for (let i = 0; i < 2; i++) p({ x: rx + rnd(-1, 1) * crewRadius(n), y: .3, z: rnd(0, 2), vy: rnd(2, 5), s: .5, life: .4, u: A.glow, add: 1, r: 1, gr: rnd(.3, .7), b: .1 });
     particles(vd); G.draw(); return ts;
   }
-  return { start, frame, revive() { deadT = 0; zoom = 0; slowT = 0; crowdPop = 1; ringFx(0, 0, 8, GOOD, .6); Snd.power(); }, set onEvent(f) { onEv = f; }, get time() { return time; }, get deadT() { return deadT; }, get cheerT() { return cheer; }, THEMES, get theme() { return T; } };
+  return { start, frame, power() { crowdPop = 1; ringFx(0, 0, 5, GOLD, .6); burst(0, .4, 0, 14, GOLD, 6, .26); Snd.power(); }, revive() { deadT = 0; zoom = 0; slowT = 0; crowdPop = 1; ringFx(0, 0, 8, GOOD, .6); Snd.power(); }, set onEvent(f) { onEv = f; }, get time() { return time; }, get deadT() { return deadT; }, get cheerT() { return cheer; }, THEMES, get theme() { return T; } };
 })();
