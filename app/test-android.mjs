@@ -15,9 +15,9 @@ const back = async () => { sh('adb shell input keyevent 4'); await w(1200); }, t
 
 try {
   sh('adb shell settings put global hide_error_dialogs 1'); await launch(); await w(6000); shot('1-first-run');
-  const [PW, PH] = sh('adb shell wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
+  const [PW, PH] = sh('adb shell wm size').match(/(\d+)x(\d+)\s*$/).slice(1).map(Number);
   const focus = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0], note = /ImmersiveModeConfirmation/.test(focus()); console.log('window in front:', focus());
-  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", await ev('__game.ui.S.t') === a, a); sh(`adb shell input tap ${.857 * PW | 0} ${.264 * PH | 0}`); await w(1500); ok('and goes on after Got it', await ev('__game.ui.S.t') > a, focus()); }
+  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", (await ev('__game.ui.S.t')) === a, a + ' -> ' + await ev('__game.ui.S.t') + ' focus ' + await ev('document.hasFocus()') + ' ' + focus()); sh(`adb shell input tap ${.857 * PW | 0} ${.264 * PH | 0}`); await w(1500); ok('and goes on after Got it', await ev('__game.ui.S.t') > a, focus()); }
   ok('runs as a native app', await ev('__game.Native.on && __game.CFG.app')); ok('first launch starts a run', await ev("__game.ui.scr === 'run'"));
   ok('draws with WebGL 2', await ev("!!document.querySelector('#c').getContext('webgl2')")); const [W, H] = await ev('[innerWidth * devicePixelRatio, innerHeight * devicePixelRatio]');
   const wv = +(await ev("(navigator.userAgent.match(/Chrome\\/(\\d+)/) || [])[1]"));
