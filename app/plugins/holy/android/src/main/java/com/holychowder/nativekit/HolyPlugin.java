@@ -125,14 +125,14 @@ public class HolyPlugin extends Plugin {
             return;
         }
         if (started) {
-            load();
+            loadAd();
             return;
         }
         started = true;
         MobileAds.setRequestConfiguration(
             new RequestConfiguration.Builder().setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build()
         );
-        new Thread(() -> MobileAds.initialize(getContext(), (status) -> main.post(this::load))).start();
+        new Thread(() -> MobileAds.initialize(getContext(), (status) -> main.post(this::loadAd))).start();
         tell();
     }
 
@@ -151,7 +151,7 @@ public class HolyPlugin extends Plugin {
         return ad != null && SystemClock.elapsedRealtime() - adAt < AD_LIFE;
     }
 
-    private void load() {
+    private void loadAd() {
         if (loading || showing || ready()) return;
         loading = true;
         ad = null;
@@ -178,7 +178,7 @@ public class HolyPlugin extends Plugin {
                     tried = true;
                     Log.i(TAG, "ad not available: " + e.getMessage());
                     tell();
-                    main.postDelayed(HolyPlugin.this::load, retry);
+                    main.postDelayed(HolyPlugin.this::loadAd, retry);
                     retry = Math.min(retry * 2, 300000);
                 }
             }
@@ -190,7 +190,7 @@ public class HolyPlugin extends Plugin {
         main.post(() -> {
             if (showing || !ready()) {
                 call.resolve(new JSObject().put("earned", false).put("shown", false));
-                if (started) load();
+                if (started) loadAd();
                 return;
             }
             final boolean[] earned = { false };
@@ -202,7 +202,7 @@ public class HolyPlugin extends Plugin {
                     private void end(boolean shown) {
                         showing = false;
                         call.resolve(new JSObject().put("earned", earned[0]).put("shown", shown));
-                        load();
+                        loadAd();
                     }
 
                     @Override
