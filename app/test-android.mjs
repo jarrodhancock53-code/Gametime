@@ -18,7 +18,7 @@ try {
   sh('adb shell settings put global hide_error_dialogs 1'); await launch(); await w(6000); shot('1-first-run');
   const [PW, PH] = sh('adb shell wm size').match(/(\d+)x(\d+)\s*$/).slice(1).map(Number);
   const focus = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0], note = /ImmersiveModeConfirmation/.test(focus()); console.log('window in front:', focus());
-  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", (await ev('__game.ui.S.t')) === a, a + ' -> ' + await ev('__game.ui.S.t') + ' covered ' + await ev('window.HolyWindow && HolyWindow.isCovered()') + ' ' + focus()); sh(`adb shell input tap ${.857 * PW | 0} ${.264 * PH | 0}`); await w(1500); ok('and goes on after Got it', await ev('__game.ui.S.t') > a, focus()); }
+  if (note) { const a = await ev('__game.ui.S.t'); await w(1500); shot('1b-notice'); ok("run waits behind Android's one-time full screen notice", (await ev('__game.ui.S.t')) === a, a + ' -> ' + await ev('__game.ui.S.t') + ' covered ' + await ev('window.HolyWindow && HolyWindow.isCovered()') + ' ' + focus()); for (const y of [.207, .264]) if (/Immersive/.test(focus())) { sh(`adb shell input tap ${.857 * PW | 0} ${y * PH | 0}`); await w(1500); } ok('and goes on after Got it', await ev('__game.ui.S.t') > a && /MainActivity/.test(focus()), focus()); }
   ok('runs as a native app', await ev('__game.Native.on && __game.CFG.app')); ok('first launch starts a run', await ev("__game.ui.scr === 'run'"));
   ok('draws with WebGL 2', await ev("!!document.querySelector('#c').getContext('webgl2')")); const [W, H] = await ev('[innerWidth * devicePixelRatio, innerHeight * devicePixelRatio]');
   const wv = +(await ev("(navigator.userAgent.match(/Chrome\\/(\\d+)/) || [])[1]"));
@@ -39,4 +39,5 @@ try {
   await back(); await w(1200); ok('back on the home screen leaves the app', !top().includes(PK), top().trim().slice(0, 160));
   ok('no page errors', !errs.length, errs.join(' | '));
 } catch (e) { fails++; console.log('FAIL', e.stack); try { shot('error'); } catch (_) {} }
-const crash = sh(`adb logcat -d`).split('\n').filter(l => /FATAL EXCEPTION|E Capacitor/.test(l)); ok('no crashes in the log', !crash.length, crash.slice(0, 5).join('\n')); process.exit(fails ? 1 : 0);
+// Capacitor logs the safe area message once if it runs before the page exists, then tries again
+const crash = sh(`adb logcat -d`).split('\n').filter(l => /FATAL EXCEPTION|E Capacitor/.test(l) && !/Error injecting safe area CSS/.test(l)); ok('no crashes in the log', !crash.length, crash.slice(0, 5).join('\n')); process.exit(fails ? 1 : 0);
