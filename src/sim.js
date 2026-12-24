@@ -24,7 +24,7 @@ function genStage(level, seed, par, startAt) {
   const d = at(CFG.diff, li) * (1 + over * 0.045), nb = at(CFG.beats, li);
   const loot = CFG.loot(level), out = [];
   let D = startAt, uid = 1;
-  const pick = a => a[Math.floor(R() * a.length)], side = () => R() < 0.5 ? -1 : 1;
+  const easy = level === 1, pick = a => a[Math.floor(R() * a.length)], side = () => R() < 0.5 ? -1 : 1;
   const dps = () => crewDps(par.n, par.rate, par.dmg);
   const put = (at, o) => out.push(Object.assign({ id: uid++, at }, o));
 
@@ -32,7 +32,7 @@ function genStage(level, seed, par, startAt) {
     const n = par.n;
     if (kind === 'add') { const v = Math.max(2, Math.round(n * (CFG.gate.add[0] + R() * CFG.gate.add[1]))); return { g: 'add', v, max: Math.round(v * 2.1) + 1, per: dps() * 2.6 / (v * 1.1 + 1) }; }
     if (kind === 'small') { const v = Math.max(1, Math.round(n * CFG.gate.small)); return { g: 'add', v, max: Math.round(v * 1.8) + 1, per: dps() * 2.6 / (v + 1) }; }
-    if (kind === 'neg') { const v = Math.max(3, Math.round(n * CFG.gate.neg)); const top = Math.max(5, Math.round(n * CFG.gate.negTop)); return { g: 'add', v: -v, max: top, per: dps() * 3.0 / (v + top * 0.85) }; }
+    if (kind === 'neg') { const v = Math.max(3, Math.round(n * CFG.gate.neg)); const top = Math.max(5, Math.round(n * CFG.gate.negTop)); return { g: 'add', v: -v, max: top, per: dps() * CFG.gate.negTime / (v + top * 0.85) }; }
     if (kind === 'mul') return { g: 'mul', v: R() < 0.45 ? 2 : 1.5 };
     if (kind === 'rate') { const v = CFG.gate.rate[0] + Math.round(R() * CFG.gate.rate[1]); return { g: 'rate', v, max: v + 16, per: dps() * 2.8 / 14 }; }
   };
@@ -51,20 +51,19 @@ function genStage(level, seed, par, startAt) {
       if (shape === 'snake') { x = x0 + Math.sin(i * 0.42) * spread; zz = z + i * 0.42; }
       x += (R() - 0.5) * 0.35; zz += (R() - 0.5) * 0.4;
       const run = level > 1 && R() < 0.16;
-      put(zz, { k: 'mob', t: run ? 'runner' : 'grunt', x: clamp(x, -W + 0.4, W - 0.4), hp: run ? hp * 0.7 : hp, r: 0.42, vz: run ? 2.6 : 0.5 + R() * 0.6, hx: run ? 1.9 : 1.1, bite: Math.max(0.25, par.n * CFG.horde.bite / c) });
+      put(zz, { k: 'mob', t: run ? 'runner' : 'grunt', x: clamp(x, -W + 0.4, W - 0.4), hp: run ? hp * 0.7 : hp, r: 0.42, vz: run ? 2.6 : 0.5 + R() * 0.6, hx: run ? 1.9 : 1.1, bite: easy ? 0.12 : Math.max(0.25, par.n * CFG.horde.bite / c) });
     }
   };
   const brute = (z, x) => put(z, { k: 'mob', t: 'brute', x, hp: dps() * 3.1 * d, r: 1.15, vz: 0.4, hx: 1.0, bite: Math.max(2, Math.round(par.n * 0.42)) });
   const crates = (z, kinds) => kinds.forEach((c, i) => put(z, {
     k: 'crate', c, x: (i - 1) * 3, w: 1.32, hp: dps() * (c === 'crew' ? 2.5 : c === 'rate' ? 2.5 : c === 'sauce' ? 1.7 : 1.9) * Math.min(1, 0.55 + d * 0.5), r: 1.3,
-    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 30 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: Math.max(1, Math.round(par.n * 0.24)) }));
+    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 30 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: easy ? 1 : Math.max(1, Math.round(par.n * 0.24)) }));
   const cage = z => put(z, { k: 'cage', x: pick([-1.6, 0, 1.6]), w: 1.5, r: 1.45, hp: dps() * 3.0 * Math.min(1, 0.5 + d * 0.5), v: Math.max(3, Math.round(par.n * 0.55)), bite: Math.max(1, Math.round(par.n * 0.2)) });
   const urchins = z => { const c = 3 + Math.min(4, Math.floor(level / 2)); let x = side() * 2.4; for (let i = 0; i < c; i++) { put(z + i * 6.5, { k: 'mob', t: 'urchin', x, hp: dps() * 2.3, r: 0.95, vz: 5, hx: 0, bite: Math.max(1, Math.round(par.n * 0.2)) }); x = clamp(-x * (0.5 + R() * 0.6) + (R() - 0.5) * 1.6, -3.4, 3.4); } };
   const barrel = (z, x) => put(z, { k: 'barrel', x, hp: dps() * 0.75, r: 0.75, blast: 4.2, bdmg: dps() * 3, bite: Math.max(1, Math.round(par.n * 0.15)) });
   const grow = (dn, dr = 0) => { par.n = Math.min(CFG.maxCrew * 0.7, par.n + dn * par.recruit); par.rate += dr; };
 
   // Beat plan. First two beats teach the game; the rest is drawn from a deck so runs differ but stay fair.
-  const easy = level === 1;
   const plan = easy ? ['g0', 'h', 'c0', 'g1', 'h', 'gh', 'c', 'h2'] : ['g', 'h'];
   if (!easy) {
     const deckG = ['gn', 'gr', 'gx', 'gn', 'gr'], deckF = ['h', 'gh', 'cg', 'h2'].concat(level > 2 ? ['b', 'u'] : ['h'], level > 3 ? ['e'] : []);
@@ -83,7 +82,11 @@ function genStage(level, seed, par, startAt) {
     const z = D, n = par.n;
     if (p === 'g0') { put(z, { k: 'gate', x: -W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 2, max: 5, per: 6 }); put(z, { k: 'gate', x: W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 4, max: 9, per: 4 }); grow(6); }
     else if (p === 'g' || p === 'gr') { gates(z, 'rate', 'add'); grow(n * 0.3, 0.17); }
-    else if (p === 'g1' || p === 'gn') { gates(z, 'neg', 'small'); grow(n * 0.52); }
+    else if (p === 'g1' || p === 'gn') {
+      gates(z, 'neg', 'small'); grow(n * 0.44);
+      // half the time the red gate has guards: spend shots on them or on the gate, not both
+      if (!easy && R() < 0.5) { const q = out.find(o => o.pair === z && o.v < 0), c = Math.round(clamp(3 + n * 0.12, 4, 12)); for (let i = 0; i < c; i++) put(z - 7 - (i >> 2) * 1.1, { k: 'mob', t: 'grunt', x: q.x + ((i % 4) - 1.5) * 1.0, hp: dps() * 1.1 * d / c, r: 0.42, vz: 0.4, hx: 0.9, bite: Math.max(0.25, n * 0.22 / c) }); }
+    }
     else if (p === 'gx') { gates(z, 'mul', 'add'); grow(n * 0.52); }
     else if (p === 'h') horde(z, 1, pick(['wall', 'v', 'snake']));
     else if (p === 'h2') { horde(z, 0.62, 'wall', -2.4, 1.7); horde(z + 9, 0.62, 'wall', 2.4, 1.7); }

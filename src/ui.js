@@ -67,7 +67,7 @@ const UI = (() => {
     if (cur.mode === 'endless') return ['Washed out!', `You sank ${S.bossKills} boss${S.bossKills === 1 ? '' : 'es'}`];
     const p = Math.round(runProgress(S) * 100); return [p > 70 ? 'So close!' : 'Washed out!', `${p}% of the way to the boss`];
   }
-  const upName = { crew: 'More otters', dmg: 'Stronger shots', rate: 'Faster fire', grill: 'More grills', recipe: 'Better recipe', net: 'Bigger nets' };
+  const upName = { crew: 'More otters', dmg: 'More power', rate: 'Faster fire', grill: 'More grills', recipe: 'Better recipe', net: 'Bigger nets' };
   const upEff = k => { const l = D().up[k], pc = CFG.up[k].per * 100; return k === 'crew' ? `Start with ${1 + l + 1}` : k === 'grill' ? `+${Math.round(45 / (1 + l * .45))}% cooking` : `+${Math.round(k === 'recipe' ? 22 / (1 + l * .22) : k === 'net' ? 12 / (1 + l * .12) : k === 'dmg' ? 13 / (1 + l * .13) : 9 / (1 + l * .09))}% ${k === 'dmg' ? 'damage' : k === 'rate' ? 'speed' : k === 'recipe' ? 'coins' : 'catch'}`; };
   const upCard = (k, free) => { const l = D().up[k], c = upCost(k, l), mx = l >= CFG.up[k].max; return `<button class="up ${free ? 'free can' : ''}" data-a="${free ? 'freeup' : 'buy'}" data-k="${k}"><span style="display:contents">${I[k].replace('<svg', '<svg class="k"')}</span><span>${upName[k]}</span><em>${mx ? 'Max' : upEff(k)}</em><span class="c">${mx ? 'MAX' : free ? I.play + 'Free' : I.coin + num(c)}</span><span class="f"><i></i></span></button>`; };
   function results() {
@@ -158,7 +158,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   const Q = { n: 0, s: 0, prev: 0, stop: false }; function quality(ms) { if (Q.stop || document.hidden || ms > 200) return; Q.n++; Q.s += ms; if (Q.n < 100) return; const a = Q.s / Q.n; Q.n = Q.s = 0; if (Q.prev) { if (a > Q.prev * .92) { GLR.scale = Math.min(1, GLR.scale / .8); Q.stop = true; return; } Q.prev = 0; } if (a > 19.5 && GLR.scale > .55) { Q.prev = a; GLR.scale *= .8; } }
   function loop(now) {
     requestAnimationFrame(loop); const raw = now - lastT; lastT = now; const dt = clamp(raw / 1000, 0, .05); if (document.hidden) return; quality(raw); Dock.tick(dt); uiT += dt; if (uiT > .12) { uiT = 0; if (scr === 'over' || scr === 'dock') live(); }
-    if (scr === 'dock') { Dock.draw(dt, D().skin); return; } if (paused || !S) return;
+    if (scr === 'dock') { const sh = $('.sheet'); Dock.draw(dt, sh ? clamp(sh.offsetHeight / innerHeight, .2, .75) : .5); return; } if (paused || !S) return;
     const ts = View.frame(dt, acc); if (scr === 'run') { acc += dt * ts; let k = 0; while (acc >= CFG.step && k++ < 5) { acc -= CFG.step; simStep(S); } if (acc > CFG.step) acc = 0; hudTick(dt); if (S.state === 'dead' || S.state === 'win') { overT += dt; if (overT > (S.state === 'win' ? 1.9 : 1.0)) finish(); } }
   }
   async function boot() {

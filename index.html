@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 18px 12px;border-radius:18px;color:#fff;background:var(--blue);box-shadow:inset 0 -6px 0 #0004,inset 0 2px 0 #fff6,0 3px 0 var(--ink);border:3px solid var(--ink);text-shadow:0 2px 0 #0005;font-size:20px;line-height:1.05}
 .btn:active,.up:active,.nav button:active{transform:translateY(3px) scale(.98)}
 .btn.go{background:var(--green);font-size:30px;min-height:72px;width:100%;border-radius:24px}
-.btn.gold{background:#ffb61a}.btn.pale{background:#fff;color:var(--ink);text-shadow:none}.btn.red{background:var(--red)}.btn.ad{background:#8a4df0}
+.btn.gold{background:#ffb61a}.row .btn{padding-left:8px;padding-right:8px;font-size:19px}.btn.pale{background:#fff;color:var(--ink);text-shadow:none}.btn.red{background:var(--red)}.btn.ad{background:#8a4df0}
 .btn[disabled]{filter:grayscale(.7);opacity:.6}
 .out{color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
 .ic{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 #stat{display:flex;gap:8px;grid-column:1/3;align-items:center;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:5px;background:#0e1c33b8;color:#fff;border-radius:16px;padding:4px 12px 5px 7px;font-size:19px;min-height:32px}
 #target{padding-left:12px;transition:background .3s}#target.beat{background:#1f9d4d}
-#tip{left:0;right:0;top:24%;text-align:center;font-size:30px;opacity:0}
+#tip{left:0;right:0;top:calc(var(--st) + 106px);text-align:center;font-size:30px;opacity:0}
 #tip.on{animation:tip 1.7s ease-out}
 @keyframes tip{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1.12)}20%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 #vig{inset:0;box-shadow:inset 0 0 90px 30px #ff1e1e;opacity:0}
@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 .big{left:0;right:0;text-align:center;top:calc(var(--st) + 60px);font-size:52px;line-height:.95;animation:pop .4s cubic-bezier(.2,1.8,.5,1);padding:0 14px}
 .big small{display:block;font-size:23px;margin-top:12px;line-height:1.1;-webkit-text-stroke-width:5px}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
-.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0;white-space:nowrap}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .nums div{background:#fff;border-radius:16px;padding:8px 4px;font-size:25px;border:2px solid #ead9b4}
 .nums small{display:block;font-size:15px;color:#5a6680}
@@ -100,7 +100,7 @@ label{font-size:17px;color:#5a6680;display:block}label input{margin-top:4px}
 .adbar{height:20px;border-radius:12px;background:#e2d3ae;overflow:hidden;border:2px solid var(--ink)}.adbar i{display:block;height:100%;background:#8a4df0;transform-origin:0 50%}
 #toast{left:20px;right:20px;top:calc(var(--st) + 118px);text-align:center;z-index:9}#toast span{display:inline-block;background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-size:19px;animation:tip 2.2s both}
 .hide{display:none!important}
-@media(max-height:700px){.btn.go{min-height:60px;font-size:26px}.up{min-height:104px}.big{font-size:42px;top:calc(var(--st) + 44px)}#ready h1{margin-top:46px;font-size:58px}}
+@media(max-height:740px){.btn.go{min-height:58px;font-size:25px}.btn{min-height:46px;font-size:18px}.up{min-height:98px;padding:5px 4px 6px}.up svg.k{width:26px;height:26px}.up .c{margin-bottom:4px}.sheet{gap:8px;padding-top:12px}.nums div{padding:4px;font-size:21px}.big{font-size:36px;top:calc(var(--st) + 10px)}.big small{font-size:19px;margin-top:6px}#ready h1{margin-top:46px;font-size:58px}.how{height:22px}.how span{line-height:16px}}
 @media(prefers-reduced-motion:reduce){.up.can{animation:none}}
 .how{position:relative;height:26px;border-radius:14px;background:#e6d5ae;border:3px solid var(--ink);overflow:hidden}
 .how i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe066,#ffb11a);animation:grow .7s cubic-bezier(.2,.9,.4,1)}
@@ -142,21 +142,21 @@ const CFG = {
   dock: { cook: 5, price: 1, offlineCap: 1500 },
 
   // Per level. d = how much of the squad's possible damage each wave asks for.
-  diff: [0.27, 0.58, 0.76, 0.80, 0.82, 0.84, 0.86, 0.87, 0.85, 0.88, 0.90, 0.88],
-  bossSecs: [10, 11, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 17],
+  diff: [0.25, 0.56, 0.69, 0.78, 0.81, 0.80, 0.83, 0.85, 0.84, 0.83, 0.82, 0.82],
+  bossSecs: [10, 11, 11.5, 12, 12.5, 12.5, 12, 13.5, 14, 14.5, 15, 15.5],
   beats: [8, 9, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12],
-  bossHurt: [0.10, 0.24, 0.32, 0.36, 0.38, 0.40, 0.42, 0.44, 0.45, 0.46, 0.47, 0.48],
+  bossHurt: [0.09, 0.22, 0.28, 0.36, 0.38, 0.40, 0.42, 0.44, 0.45, 0.46, 0.47, 0.48],
   levels: 12,
   beatGap: 35,
   firstBeat: 27,           // first choice arrives about 3.5 seconds in
   parPerLevel: 0.75,       // upgrade level each stat is expected to have gained per level
   loot: lv => 26 + 13 * (lv - 1),
-  std: { level: 5, load: { crew: 5, dmg: 5, rate: 5 } }, // Daily Challenge: same for everyone
+  std: { level: 5, load: { crew: 4, dmg: 4, rate: 4 } }, // Daily Challenge: same for everyone
   endless: { startLevel: 4, par: { crew: 5, dmg: 5, rate: 5 } }, // fixed difficulty curve, so upgrades carry you further
 
   horde: { base: 9, perOtter: 0.5, max: 56, bite: 0.6 }, // wave size, and the share of the squad a whole wave can take
-  gate: { add: [0.42, 0.18], small: 0.22, neg: 0.45, negTop: 1.25, rate: [30, 14] }, // gate values as a share of the expected squad
-  seeds: [205645, 25440, 45877, 205220, 117619, 238377, 227946, 55458, 191650, 73181, 209373, 160357],             // hand-checked layout per level (tools/seeds.mjs)
+  gate: { add: [0.42, 0.18], small: 0.32, neg: 0.45, negTop: 1.25, negTime: 5.6, rate: [30, 14] }, // gate values as a share of the expected squad
+  seeds: [136192, 25440, 200217, 97182, 194789, 238377, 158493, 63175, 222518, 188936, 78184, 90904],             // hand-checked layout per level (tools/seeds.mjs)
   boss: { z: 21, enrage: 24, cd: 1.45, warn: 1.15 },
   score: { fish: 5, grunt: 10, runner: 15, brute: 120, urchin: 80, crate: 60, cage: 80, barrel: 30, boss: 1000, bossTime: 25, crew: 6 },
   revive: { min: 12, frac: 0.55, shield: 2.2 },
@@ -192,7 +192,7 @@ function genStage(level, seed, par, startAt) {
   const d = at(CFG.diff, li) * (1 + over * 0.045), nb = at(CFG.beats, li);
   const loot = CFG.loot(level), out = [];
   let D = startAt, uid = 1;
-  const pick = a => a[Math.floor(R() * a.length)], side = () => R() < 0.5 ? -1 : 1;
+  const easy = level === 1, pick = a => a[Math.floor(R() * a.length)], side = () => R() < 0.5 ? -1 : 1;
   const dps = () => crewDps(par.n, par.rate, par.dmg);
   const put = (at, o) => out.push(Object.assign({ id: uid++, at }, o));
 
@@ -200,7 +200,7 @@ function genStage(level, seed, par, startAt) {
     const n = par.n;
     if (kind === 'add') { const v = Math.max(2, Math.round(n * (CFG.gate.add[0] + R() * CFG.gate.add[1]))); return { g: 'add', v, max: Math.round(v * 2.1) + 1, per: dps() * 2.6 / (v * 1.1 + 1) }; }
     if (kind === 'small') { const v = Math.max(1, Math.round(n * CFG.gate.small)); return { g: 'add', v, max: Math.round(v * 1.8) + 1, per: dps() * 2.6 / (v + 1) }; }
-    if (kind === 'neg') { const v = Math.max(3, Math.round(n * CFG.gate.neg)); const top = Math.max(5, Math.round(n * CFG.gate.negTop)); return { g: 'add', v: -v, max: top, per: dps() * 3.0 / (v + top * 0.85) }; }
+    if (kind === 'neg') { const v = Math.max(3, Math.round(n * CFG.gate.neg)); const top = Math.max(5, Math.round(n * CFG.gate.negTop)); return { g: 'add', v: -v, max: top, per: dps() * CFG.gate.negTime / (v + top * 0.85) }; }
     if (kind === 'mul') return { g: 'mul', v: R() < 0.45 ? 2 : 1.5 };
     if (kind === 'rate') { const v = CFG.gate.rate[0] + Math.round(R() * CFG.gate.rate[1]); return { g: 'rate', v, max: v + 16, per: dps() * 2.8 / 14 }; }
   };
@@ -219,20 +219,19 @@ function genStage(level, seed, par, startAt) {
       if (shape === 'snake') { x = x0 + Math.sin(i * 0.42) * spread; zz = z + i * 0.42; }
       x += (R() - 0.5) * 0.35; zz += (R() - 0.5) * 0.4;
       const run = level > 1 && R() < 0.16;
-      put(zz, { k: 'mob', t: run ? 'runner' : 'grunt', x: clamp(x, -W + 0.4, W - 0.4), hp: run ? hp * 0.7 : hp, r: 0.42, vz: run ? 2.6 : 0.5 + R() * 0.6, hx: run ? 1.9 : 1.1, bite: Math.max(0.25, par.n * CFG.horde.bite / c) });
+      put(zz, { k: 'mob', t: run ? 'runner' : 'grunt', x: clamp(x, -W + 0.4, W - 0.4), hp: run ? hp * 0.7 : hp, r: 0.42, vz: run ? 2.6 : 0.5 + R() * 0.6, hx: run ? 1.9 : 1.1, bite: easy ? 0.12 : Math.max(0.25, par.n * CFG.horde.bite / c) });
     }
   };
   const brute = (z, x) => put(z, { k: 'mob', t: 'brute', x, hp: dps() * 3.1 * d, r: 1.15, vz: 0.4, hx: 1.0, bite: Math.max(2, Math.round(par.n * 0.42)) });
   const crates = (z, kinds) => kinds.forEach((c, i) => put(z, {
     k: 'crate', c, x: (i - 1) * 3, w: 1.32, hp: dps() * (c === 'crew' ? 2.5 : c === 'rate' ? 2.5 : c === 'sauce' ? 1.7 : 1.9) * Math.min(1, 0.55 + d * 0.5), r: 1.3,
-    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 30 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: Math.max(1, Math.round(par.n * 0.24)) }));
+    v: c === 'crew' ? Math.max(2, Math.round(par.n * 0.34)) : c === 'rate' ? 30 : c === 'loot' ? Math.round(loot * 0.16) + 2 : 0, bite: easy ? 1 : Math.max(1, Math.round(par.n * 0.24)) }));
   const cage = z => put(z, { k: 'cage', x: pick([-1.6, 0, 1.6]), w: 1.5, r: 1.45, hp: dps() * 3.0 * Math.min(1, 0.5 + d * 0.5), v: Math.max(3, Math.round(par.n * 0.55)), bite: Math.max(1, Math.round(par.n * 0.2)) });
   const urchins = z => { const c = 3 + Math.min(4, Math.floor(level / 2)); let x = side() * 2.4; for (let i = 0; i < c; i++) { put(z + i * 6.5, { k: 'mob', t: 'urchin', x, hp: dps() * 2.3, r: 0.95, vz: 5, hx: 0, bite: Math.max(1, Math.round(par.n * 0.2)) }); x = clamp(-x * (0.5 + R() * 0.6) + (R() - 0.5) * 1.6, -3.4, 3.4); } };
   const barrel = (z, x) => put(z, { k: 'barrel', x, hp: dps() * 0.75, r: 0.75, blast: 4.2, bdmg: dps() * 3, bite: Math.max(1, Math.round(par.n * 0.15)) });
   const grow = (dn, dr = 0) => { par.n = Math.min(CFG.maxCrew * 0.7, par.n + dn * par.recruit); par.rate += dr; };
 
   // Beat plan. First two beats teach the game; the rest is drawn from a deck so runs differ but stay fair.
-  const easy = level === 1;
   const plan = easy ? ['g0', 'h', 'c0', 'g1', 'h', 'gh', 'c', 'h2'] : ['g', 'h'];
   if (!easy) {
     const deckG = ['gn', 'gr', 'gx', 'gn', 'gr'], deckF = ['h', 'gh', 'cg', 'h2'].concat(level > 2 ? ['b', 'u'] : ['h'], level > 3 ? ['e'] : []);
@@ -251,7 +250,11 @@ function genStage(level, seed, par, startAt) {
     const z = D, n = par.n;
     if (p === 'g0') { put(z, { k: 'gate', x: -W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 2, max: 5, per: 6 }); put(z, { k: 'gate', x: W / 2, w: W / 2 - 0.12, pair: z, g: 'add', v: 4, max: 9, per: 4 }); grow(6); }
     else if (p === 'g' || p === 'gr') { gates(z, 'rate', 'add'); grow(n * 0.3, 0.17); }
-    else if (p === 'g1' || p === 'gn') { gates(z, 'neg', 'small'); grow(n * 0.52); }
+    else if (p === 'g1' || p === 'gn') {
+      gates(z, 'neg', 'small'); grow(n * 0.44);
+      // half the time the red gate has guards: spend shots on them or on the gate, not both
+      if (!easy && R() < 0.5) { const q = out.find(o => o.pair === z && o.v < 0), c = Math.round(clamp(3 + n * 0.12, 4, 12)); for (let i = 0; i < c; i++) put(z - 7 - (i >> 2) * 1.1, { k: 'mob', t: 'grunt', x: q.x + ((i % 4) - 1.5) * 1.0, hp: dps() * 1.1 * d / c, r: 0.42, vz: 0.4, hx: 0.9, bite: Math.max(0.25, n * 0.22 / c) }); }
+    }
     else if (p === 'gx') { gates(z, 'mul', 'add'); grow(n * 0.52); }
     else if (p === 'h') horde(z, 1, pick(['wall', 'v', 'snake']));
     else if (p === 'h2') { horde(z, 0.62, 'wall', -2.4, 1.7); horde(z + 9, 0.62, 'wall', 2.4, 1.7); }
@@ -531,7 +534,7 @@ c=cos(i1.w);s=sin(i1.w);p.xy=mat2(c,s,-s,c)*p.xy;n.xy=mat2(c,s,-s,c)*n.xy;
 c=cos(i0.w);s=sin(i0.w);p.xz=mat2(c,-s,s,c)*p.xz;n.xz=mat2(c,-s,s,c)*n.xz;
 vec3 w=p+i0.xyz;vV=uCam-w;w=bend(w);vN=n;vC=aC*mix(vec3(1.),i2.rgb,1.);vF=i2.w;vE=aX.y;gl_Position=uVP*vec4(w,1.);vD=gl_Position.w;}`;
   const FM = `#version 300 es
-precision mediump float;in vec3 vN;in vec3 vC;in float vF;in float vE;in float vD;in vec3 vV;uniform vec3 uL;uniform vec3 uA;uniform vec3 uH;uniform float uFog;out vec4 o;
+precision highp float;in vec3 vN;in vec3 vC;in float vF;in float vE;in float vD;in vec3 vV;uniform vec3 uL;uniform vec3 uA;uniform vec3 uH;uniform float uFog;out vec4 o;
 void main(){vec3 n=normalize(vN);float d=dot(n,normalize(vec3(.35,.85,.45)));d=smoothstep(-.35,.95,d);
 vec3 amb=uA*mix(.72,1.12,n.y*.5+.5);vec3 c=vC*(amb*.62+uL*d*.68);float rim=pow(1.-max(0.,dot(n,normalize(vV))),3.);c+=rim*.22*uL*(vC*.5+.5);
 c=mix(c,vC*1.25,vE);c=mix(c,vec3(1.,.98,.92),clamp(vF,0.,1.)*.75);float f=smoothstep(34.,84.,vD)*uFog;o=vec4(mix(c,uH,f),1.);}`;
@@ -542,7 +545,7 @@ void main(){vec2 q=aQ*s1.xy;float c=cos(s0.w),s=sin(s0.w);q=mat2(c,s,-s,c)*q;vec
 if(s4.x<.5)w=bend(w)+uR*q.x+uU*q.y;else if(s4.x<1.5)w=bend(w+vec3(q.x,0.,-q.y));else w=bend(w+vec3(q.x,q.y,0.));
 vT=s2.xy+(aQ*vec2(1.,-1.)+.5)*s2.zw;vC=s3;vA=s4.y;gl_Position=uVP*vec4(w,1.);gl_Position.z-=s1.z*gl_Position.w;}`;
   const FS = `#version 300 es
-precision mediump float;in vec2 vT;in vec4 vC;in float vA;uniform sampler2D uT;out vec4 o;void main(){vec4 t=texture(uT,vT);o=vec4(t.rgb*vC.rgb*vC.a,t.a*vC.a*(1.-vA));if(t.a*vC.a<.004)discard;}`;
+precision highp float;in vec2 vT;in vec4 vC;in float vA;uniform sampler2D uT;out vec4 o;void main(){vec4 t=texture(uT,vT);o=vec4(t.rgb*vC.rgb*vC.a,t.a*vC.a*(1.-vA));if(t.a*vC.a<.004)discard;}`;
   const VW = `#version 300 es
 layout(location=0) in vec2 aQ;uniform mat4 uVP;${CURVE}out vec2 vP;out float vD;void main(){vec3 w=vec3(aQ.x,-1.6,aQ.y);vP=w.xz;w=bend(w);gl_Position=uVP*vec4(w,1.);vD=gl_Position.w;}`;
   const FW = `#version 300 es
@@ -553,7 +556,7 @@ float e=smoothstep(1.1,0.,abs(abs(vP.x)-5.3)+.35*sin(p.y*2.+uT*2.));c+=e*.25;o=v
   const VK = `#version 300 es
 layout(location=0) in vec2 aQ;out float vY;void main(){vY=aQ.y+.5;gl_Position=vec4(aQ*2.,.9999,1.);}`;
   const FK = `#version 300 es
-precision mediump float;in float vY;uniform vec3 uA;uniform vec3 uB;out vec4 o;void main(){o=vec4(mix(uB,uA,smoothstep(.62,1.,vY)),1.);}`;
+precision highp float;in float vY;uniform vec3 uA;uniform vec3 uB;out vec4 o;void main(){o=vec4(mix(uB,uA,smoothstep(.62,1.,vY)),1.);}`;
 
   function prog(v, f) {
     const p = gl.createProgram();
@@ -635,10 +638,10 @@ precision mediump float;in float vY;uniform vec3 uA;uniform vec3 uB;out vec4 o;v
     gl.useProgram(progK.p); gl.uniform3fv(progK.u.uA, env.top); gl.uniform3fv(progK.u.uB, env.hor); gl.bindVertexArray(kVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true);
     gl.useProgram(progW.p); let u = progW.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uCurve, env.curve); gl.uniform1f(u.uT, env.time % 628); gl.uniform1f(u.uS, env.scroll % 1000); gl.uniform3fv(u.uA, env.sea); gl.uniform3fv(u.uB, env.sea2); gl.uniform3fv(u.uH, env.hor); gl.uniform1f(u.uFog, 1); gl.bindVertexArray(wVao); gl.drawArrays(gl.TRIANGLES, 0, wN);
     gl.useProgram(progM.p); u = progM.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uCam, camP); gl.uniform1f(u.uCurve, env.curve); gl.uniform3fv(u.uL, env.light); gl.uniform3fv(u.uA, env.amb); gl.uniform3fv(u.uH, env.hor); gl.uniform1f(u.uFog, env.fog);
-    for (const m of batches.values()) if (m.c) { gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.inst.subarray(0, m.c * FL)); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.c); }
+    for (const m of batches.values()) if (m.c) { gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, m.inst.subarray(0, m.c * FL), gl.STREAM_DRAW); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.c); }
     if (sprN) {
       gl.useProgram(progS.p); u = progS.u; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uCurve, env.curve); gl.uniform3fv(u.uR, camR); gl.uniform3fv(u.uU, camU); gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.bindVertexArray(sprVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, spr.subarray(0, sprN * SL)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sprN); gl.depthMask(true);
+      gl.bindVertexArray(sprVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf); gl.bufferData(gl.ARRAY_BUFFER, spr.subarray(0, sprN * SL), gl.STREAM_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sprN); gl.depthMask(true);
     }
     gl.bindVertexArray(null);
   }
@@ -763,7 +766,7 @@ function buildAtlas() {
   cell('ring', 256, 256, w => { x.strokeStyle = '#fff'; x.lineWidth = 18; x.beginPath(); x.arc(128, 128, 112, 0, 7); x.stroke(); });
   cell('disc', 256, 256, w => { x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 12; x.stroke(); });
   cell('panel', 256, 256, w => { x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(4, 4, 248, 248); x.fillStyle = 'rgba(255,255,255,.22)'; for (let i = -256; i < 256; i += 52) { x.beginPath(); x.moveTo(i, 252); x.lineTo(i + 26, 252); x.lineTo(i + 282, 4); x.lineTo(i + 256, 4); x.fill(); } x.strokeStyle = '#fff'; x.lineWidth = 12; x.strokeRect(8, 8, 240, 240); });
-  cell('gate', 256, 160, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.86)'); g.addColorStop(1, 'rgba(255,255,255,.55)'); x.fillStyle = g; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 22); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 9; x.stroke(); });
+  cell('gate', 256, 160, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.86)'); g.addColorStop(1, 'rgba(255,255,255,.55)'); x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(6, 6, w - 12, h - 12, 22) : x.rect(6, 6, w - 12, h - 12); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 9; x.stroke(); });
   cell('white', 16, 16, w => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); });
   cell('streak', 32, 128, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(16, 64, 9, 62, 0, 0, 7); x.fill(); });
   cell('star', 96, 96, w => { x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 45, a = i * .628 - 1.57; x.lineTo(48 + Math.cos(a) * r, 48 + Math.sin(a) * r); } x.fill(); });
@@ -825,6 +828,7 @@ const Snd = (() => {
     warn() { if (ok('w', 0.2)) { tone(520, 520, 0.1, 0.16, 'square'); tone(520, 520, 0.1, 0.16, 'square', 0.16); } }, slam() { if (ok('sl', 0.08)) { tone(130, 32, 0.4, 0.85); hiss(500, 80, 0.32, 0.6, 0.6, 'lowpass'); } },
     roar() { if (ok('r', 0.5)) { tone(95, 48, 0.9, 0.5, 'sawtooth'); tone(141, 60, 0.9, 0.28, 'square', 0.03); hiss(420, 120, 0.9, 0.5, 0.8); } }, bossDie() { if (ok('bd', 0.5)) { hiss(900, 40, 1.4, 0.9, 0.4, 'lowpass'); tone(160, 24, 1.2, 0.8); [0, 4, 7, 12, 16, 19].forEach((n, i) => pluck(60 + n, 0.25, 0.55 + i * 0.09)); } },
     win() { if (ok('wi', 0.5)) [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => pluck(67 + n, 0.26, i * 0.09, out, 0.4)); }, lose() { if (ok('lo', 0.5)) [7, 5, 3, 0].forEach((n, i) => pluck(57 + n, 0.26, i * 0.15, out, 0.4)); },
+    milestone() { if (ok('ms', 0.3)) [0, 4, 7, 12, 16, 12, 16, 19].forEach((n, i) => pluck(72 + n, 0.2, i * 0.055)); },
     coin() { if (ok('c', 0.05)) { tone(1320, 1320, 0.05, 0.09, 'square'); tone(1760, 1760, 0.12, 0.09, 'square', 0.045); } }, buy() { if (ok('b', 0.08)) [0, 5, 9, 12].forEach((n, i) => pluck(74 + n, 0.2, i * 0.05)); }, tap() { if (ok('ta', 0.03)) tone(520, 380, 0.05, 0.12, 'triangle'); }, no() { if (ok('no', 0.1)) tone(200, 150, 0.12, 0.16, 'square'); }, sizzle() { if (ok('sz', 0.12)) hiss(5200, 3800, 0.2, 0.1, 0.6, 'highpass'); },
   };
 })();
@@ -842,7 +846,7 @@ const fmt = v => { v = Math.max(0, v); return v >= 1e6 ? (v / 1e6).toFixed(1) + 
 const lerp = (a, b, t) => a + (b - a) * t;
 const View = (() => {
   const G = GLR, A = G.atlas, P = [], MAXP = 520; for (let i = 0; i < MAXP; i++) P.push({ on: false });
-  let pi = 0, S = null, T = THEMES[0], deck = [], time = 0, shake = 0, slow = 1, slowT = 0, freeze = 0, recoil = 0, camX = 0, zoom = 0, fwd = .9, cheer = 0, deadT = 0, rateFx = 0, hurtFx = 0, bossY = 0, bossSq = 0, crowdPop = 0;
+  let pi = 0, S = null, T = THEMES[0], deck = [], time = 0, shake = 0, slow = 1, slowT = 0, freeze = 0, recoil = 0, camX = 0, zoom = 0, fwd = .9, best = 0, cheer = 0, deadT = 0, rateFx = 0, hurtFx = 0, bossY = 0, bossSq = 0, crowdPop = 0;
   let cx = new Float32Array(260), cz = new Float32Array(260), cs = new Float32Array(260), cn = 0, otter = null, dmgAcc = {}, bossFx = null, onEv = null, lastTick = 0;
   function p(o) { const q = P[pi]; pi = (pi + 1) % MAXP; q.on = true; q.t = 0; q.life = .5; q.x = q.y = q.z = q.vx = q.vy = q.vz = 0; q.g = 0; q.s = .3; q.s1 = 0; q.r = q.gr = q.b = 1; q.a = 1; q.u = A.dot; q.mode = 0; q.add = 0; q.rot = 0; q.vr = 0; q.txt = null; q.home = 0; q.mesh = null; q.drag = 0; Object.assign(q, o); return q; }
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -855,7 +859,7 @@ const View = (() => {
   function start(sim, skin, theme) {
     S = sim; T = THEMES[theme % THEMES.length]; deck = T.deck.map(hex); Object.assign(G.env, { top: T.top, hor: T.hor, sea: T.sea, sea2: T.sea2, light: T.light, amb: T.amb, fog: .85, curve: .0032 });
     otter = M3['sk_' + skin] || (M3['sk_' + skin] = skin === 'sailor' ? M3.otter : buildOtter('sk_' + skin, SKINS[skin], 300));
-    cn = 0; cheer = deadT = shake = slowT = freeze = hurtFx = rateFx = zoom = 0; slow = 1; dmgAcc = {}; bossFx = null; camX = 0; for (const q of P) q.on = false;
+    cn = 0; cheer = deadT = shake = slowT = freeze = hurtFx = rateFx = zoom = best = 0; slow = 1; dmgAcc = {}; bossFx = null; camX = 0; for (const q of P) q.on = false;
   }
   const COL = { grunt: [1, .42, .25], runner: [1, .55, .75], brute: [.5, .35, .95], urchin: [.75, .4, 1], crate: [.85, .58, .3], cage: [.6, .7, .85], barrel: [1, .5, .15] };
   function events() {
@@ -869,7 +873,7 @@ const View = (() => {
         case 'kill': { const q = e.e, c = COL[q.t || q.k]; const big = q.k !== 'mob' || q.t === 'brute'; burst(e.x, .6, z, big ? 16 : 6, c, big ? 7 : 5, big ? .34 : .22); p({ x: e.x, y: .6, z, s: big ? 1.6 : .7, s1: big ? 3.4 : 1.6, life: .2, u: A.puff, r: 1, gr: 1, b: 1, a: .7 }); if (big) { shake = Math.max(shake, .22); freeze = Math.max(freeze, .035); Snd.smash(); ringFx(e.x, z, 2.2, [1, 1, 1]); } else Snd.kill();
           const n = Math.min(6, q.c === 'loot' ? 6 : q.loot || 0); for (let i = 0; i < n; i++) p({ x: e.x, y: .8, z, vx: rnd(-3, 3), vy: rnd(5, 8), vz: rnd(-2, 2), g: -14, life: 1, s: .62, s1: .5, u: A.ifish, home: 1 }); if (q.c === 'loot') pop('+' + q.v, e.x, 2.4, z, .9, GOLD); break; }
         case 'boom': shake = Math.max(shake, .5); freeze = .05; Snd.boom(); p({ x: e.x, y: 1, z, s: 2, s1: 9, life: .3, u: A.glow, add: 1, r: 1, gr: .7, b: .25 }); burst(e.x, .8, z, 26, [1, .6, .15], 11, .4); ringFx(e.x, z, e.r + 1, [1, .8, .3]); break;
-        case 'gain': if (e.v > 0) { pop('+' + e.v, e.x, 2.6, z - .5, 1.25, GOOD, { life: 1 }); crowdPop = 1; ringFx(S.x, 0, 3.4, GOOD); } break;
+        case 'gain': if (e.v > 0) { pop('+' + e.v, e.x, 2.6, z - .5, 1.25, GOOD, { life: 1 }); crowdPop = 1; ringFx(S.x, 0, 3.4, GOOD); const m = [200, 150, 100, 50, 25].find(m => S.n >= m && S.n - e.v < m && best < m); if (m) { best = m; pop(m + ' OTTERS!', 0, 4.4, -5, 1.1, GOLD, { life: 1.3, vy: 1 }); shake = .2; Snd.milestone(); burst(S.x, 1, 0, 20, GOLD, 9, .3); } } break;
         case 'gate': { const g = e.e, good = g.g !== 'add' || g.v >= 0; Snd.gate(good); if (!good) { shake = .3; hurtFx = 1; } p({ x: e.x, y: 1.4, z: 0, s: 3, s1: 7, life: .25, u: A.glow, add: 1, r: good ? .4 : 1, gr: good ? .9 : .3, b: good ? 1 : .3 }); break; }
         case 'rate': rateFx = 1; pop('FASTER +' + e.v + '%', e.x * .5, 3, z - .5, .8, GOLD, { life: 1 }); Snd.power(); break;
         case 'frenzy': Snd.frenzy(); shake = .25; pop('HOT SAUCE!', 0, 4, -4, 1.15, [1, .55, .15], { life: 1.3, vy: 1.2 }); break;
@@ -955,10 +959,11 @@ const View = (() => {
     if (sh) { const a = .3 + Math.sin(time * 14) * .08; strip(A.white, sh.gap, .06, -5, 3.3, 21, .25, 1, .45, a); for (let i = 0; i < 4; i++) G.sprite(A.chev, sh.gap, .09, 1 - i * 3.6 - (time * 5 % 3.6), 1.5, 1.5, .8, 1, .85, .9, 1); }
     for (const q of S.shots) if (q.z < CFG.boss.z - 1) { G.add(M3.ball, q.x, .7, -q.z, 0, .38, .38, .62, 0, 1, .42, .08, .25, 0, 0, 0); G.sprite(A.glow, q.x, .7, -q.z, 1.8, 1.8, 1, .4, .1, .6, 0, 1); G.sprite(A.shadow, q.x, .03, -q.z, .8, .8, .05, .05, .2, .35, 1); }
   }
+  const FLAG = [[1, .32, .3], [1, .82, .2], [.2, .75, 1], [1, 1, 1]];
   function world(sc) {
     const e = Math.floor(sc); for (let i = -8; i < 66; i++) { const id = e + i, z = -(id - sc), h = ((id * 7919) % 13 + 13) % 13 / 13, c = deck[id & 1], l = .93 + h * .1; G.add(M3.box, (h - .5) * .12, -.13, z, 0, CFG.road * 2 + .5, .26, .93, 0, c[0] * l, c[1] * l, c[2] * l, 0, 0, 0, 0); }
     for (const s of [-1, 1]) { G.add(M3.box, s * (CFG.road + .38), -.02, -27, 0, .26, .3, 78, 0, deck[1][0] * .7, deck[1][1] * .66, deck[1][2] * .66, 0, 0, 0, 0); }
-    const g = 5; for (let i = -1; i < 13; i++) { const id = Math.floor(sc / g) + i, z = -(id * g - sc); for (const s of [-1, 1]) { G.add(M3.cyl, s * (CFG.road + .4), .1, z, 0, .19, 1.7, .19, 0, .62, .42, .28, 0, 0, 0, 0); G.add(M3.ball, s * (CFG.road + .4), 1.0, z, 0, .25, .15, .25, 0, id % 2 ? 1 : .95, id % 2 ? .3 : .97, id % 2 ? .28 : 1, 0, 0, 0, 0); G.add(M3.box, s * (CFG.road + .4), .62, z - g / 2, 0, .07, .07, g, 0, .98, .93, .8, 0, 0, 0, 0); } }
+    const g = 5; for (let i = -1; i < 13; i++) { const id = Math.floor(sc / g) + i, z = -(id * g - sc); for (const s of [-1, 1]) { G.add(M3.cyl, s * (CFG.road + .4), .1, z, 0, .19, 1.7, .19, 0, .62, .42, .28, 0, 0, 0, 0); G.add(M3.ball, s * (CFG.road + .4), 1.0, z, 0, .25, .15, .25, 0, id % 2 ? 1 : .95, id % 2 ? .3 : .97, id % 2 ? .28 : 1, 0, 0, 0, 0); G.add(M3.box, s * (CFG.road + .4), .62, z - g / 2, 0, .07, .07, g, 0, .98, .93, .8, 0, 0, 0, 0); for (let f = 0; f < 4; f++) { const c = FLAG[(id * 4 + f + 400) % 4]; G.add(M3.box, s * (CFG.road + .4), .5, z - .7 - f * 1.2, 0, .04, .34, .34, 0, c[0], c[1], c[2], 0, 0, 0, .785 + Math.sin(time * 4 + f + id) * .12); } } }
     const gp = 11; for (let i = -1; i < 7; i++) { const id = Math.floor(sc / gp) + i, z = -(id * gp - sc), h = Math.abs(Math.sin(id * 12.9898) * 43758.5) % 1, s = id & 1 ? 1 : -1, bob = Math.sin(time * 1.4 + id) * .15, k = Math.floor(h * 10); const x = s * (8.2 + h * 3.5); const main = T.prop;
       if (k < 4) { const m = main === 'light' && k > 1 ? 'rock' : main; G.add(M3[m], x + s * (m === 'light' ? 3 : m === 'palm' ? .8 : 0), -1.5 + (m === 'boat' ? bob : 0), z, h * 6, 1.15, 1.15, 1.15, m === 'boat' ? bob * .3 : 0, 1, 1, 1, 0, 0, 0, 0); } else if (k < 7) G.add(M3.buoy, x - s * 1.3, -1.6 + bob, z, 0, 1, 1, 1, bob * .8, 1, 1, 1, 0, 0, 0, 0); else G.add(M3.rock, x, -1.7, z, h * 6, 1, .9 + h * .4, 1, 0, 1, 1, 1, 0, 0, 0, 0);
       if (h > .5) G.add(M3.boat, -s * (15 + h * 6), -1.5 + bob, z - 5, h * 3, 1.2, 1.2, 1.2, bob * .3, 1, 1, 1, 0, 0, 0, 0); }
@@ -979,7 +984,7 @@ const View = (() => {
     if (!S) return 1; events(); let ts = 1; if (freeze > 0) { freeze -= dt; ts = 0; } else if (slowT > 0) { slowT -= dt; ts = slow; } const vd = dt * (ts || .05); time += vd; if (cheer > 0) cheer += dt; if (deadT > 0) deadT += dt; hurtFx *= Math.exp(-dt * 6); rateFx *= Math.exp(-dt * 3);
     const live = S.state === 'run' || S.state === 'boss', ex = live && ts ? acc : 0, rd = S.dist + ex * CFG.speed, rx = S.x + (S.vx || 0) * ex * (live ? 1 : 0);
     G.env.time = time; G.env.scroll = rd; G.begin(); camera(dt, rx); world(rd); if (live) drawZones(); const n = crowd(vd, rx); for (const e of S.ents) { const z = e.at - rd; if (z < CFG.spawnZ && z > -7) drawEnt(e, z, dt); } if (S.boss) drawBoss(S.boss, dt);
-    const tier = Math.min(5, Math.floor((S.dmg - 1) / .4)), bc = S.frenzy > 0 ? [1, .28, .05] : [[1, .6, .05], [.05, .55, 1], [.55, .2, 1], [1, .12, .5], [.05, .7, .35], [.95, .1, .1]][tier], bs = 1.25 + tier * .1 + (S.frenzy > 0 ? .45 : 0); if (S.state !== 'win') for (const b of S.bullets) { const z = -(b.z + ex * CFG.gun.bulletSpeed); G.add(M3.bolt, b.x, .72, z, 0, bs, bs, bs * 1.15, 0, bc[0], bc[1], bc[2], 0, 0, 0, 0); G.sprite(A.streak, b.x, .6, z + .9, .6 * bs, 2.4, bc[0], bc[1], bc[2], .7, 1, .25); if (b.z < 1.9) G.sprite(A.glow, b.x, .7, -.9, 1.1 * bs, 1.1 * bs, 1, .85, .4, .8, 0, 1); }
+    const tier = Math.min(5, Math.floor((S.dmg - 1) / .4)), bc = S.frenzy > 0 ? [1, .28, .05] : [[1, .6, .05], [.05, .55, 1], [.55, .2, 1], [1, .12, .5], [.05, .7, .35], [.95, .1, .1]][tier], bs = 1.25 + tier * .1 + (S.frenzy > 0 ? .45 : 0); if (S.state !== 'win') for (const b of S.bullets) { const z = -(b.z + ex * CFG.gun.bulletSpeed); G.add(M3.bolt, b.x, .72, z, 0, bs, bs, bs * 1.15, 0, bc[0], bc[1], bc[2], 0, 0, 0, 0); G.sprite(A.streak, b.x, .6, z + .9, .6 * bs, 2.4, bc[0], bc[1], bc[2], .7, 1, .25); if (b.z < 1.9) G.sprite(A.glow, b.x, .75, -1, .62 * bs, .62 * bs, 1, .8, .35, .75, 0, 1); }
     if (bossFx) { bossFx.t += vd; const b = bossFx, u = b.t / .9; if (u < 1) { const m = { crab: 'bcrab', puffer: 'bpuffer', squid: 'bsquid', angler: 'bangler' }[b.kind], s = (b.kind === 'crab' ? 5.4 : 2.3) * (1 + u * .5) * (u > .6 ? (1 - u) / .4 : 1); G.add(M3[m], b.x + Math.sin(time * 70) * .15, 1.5 + u * 3, b.z, u * 9, s, s, s, u * 2, 1, 1, 1, .5 + Math.sin(time * 50) * .5, 0, 0, 0); if (Math.random() < .5) burst(b.x + rnd(-2, 2), rnd(1, 4), b.z, 4, GOLD, 8, .4); } else bossFx = null; }
     if (S.n > 0 && live) { const s = 1.12 + crowdPop * .5, y = 2.0; G.text(String(S.n), rx, y, -1.5, s, 1, 1, hurtFx > .3 ? .4 : 1, 1, 0, .05); }
     if (S.frenzy > 0) for (let i = 0; i < 2; i++) p({ x: rx + rnd(-1, 1) * crewRadius(n), y: .3, z: rnd(0, 2), vy: rnd(2, 5), s: .5, life: .4, u: A.glow, add: 1, r: 1, gr: rnd(.3, .7), b: .1 });
@@ -1040,9 +1045,10 @@ const Dock = (() => {
   function poke() { heat = 2.2; Snd.sizzle(); const n = Math.min(6, 1 + Store.d.up.grill); for (let i = 0; i < n; i++) { const p = gp(i, n); for (let k = 0; k < 4; k++) f({ x: p[0] + (Math.random() - .5), y: 1.7, z: p[1], vy: 2 + Math.random() * 2, life: .6, s: .5, u: G.atlas.glow, col: [1, .5 + Math.random() * .3, .15], add: 1 }); } }
   const gp = (i, n) => { const r = i < 3 ? 0 : 1, m = Math.min(3, n - r * 3), j = i % 3; return [(j - (m - 1) / 2) * 2.05, -6.6 - r * 2.1]; };
   const T = { top: [.2, .64, .98], hor: [.82, .96, 1], sea: [.16, .78, .85], sea2: [.06, .56, .78], light: [1, .97, .88], amb: [.68, .73, .82], fog: .3, curve: .0015 };
-  function draw(dt, skin) {
+  function draw(dt, cover) {
     t += dt; const d = Store.d, A = G.atlas, n = Math.min(6, 1 + d.up.grill), busy = d.raw > 0.5, sp = busy ? (heat > 0 ? 3 : 1) : 0; Object.assign(G.env, T); G.env.time = t; G.env.scroll = 0; G.begin();
-    const dist = 10.6 / (2 * Math.tan(.42) * Math.min(G.aspect, .75)); G.camera(Math.sin(t * .2) * .4, 10.4, dist - 5.6, 0, -4.2, -7.6, .84);
+    // keep the whole stall inside the part of the screen the upgrade sheet leaves free
+    const tn = 2 * Math.tan(.42), dist = Math.max(10.4 / (tn * Math.min(G.aspect, .9)), 9.2 / (tn * (1 - cover))), cy = Math.sin(.46), cz = Math.cos(.46), sx = Math.sin(t * .2) * .4; G.camera(sx, 1.5 + cy * dist, -4.6 + cz * dist, 0, 1.5, -4.6, .84, 0, cover - .04);
     for (let i = -7; i < 14; i++) { const l = .94 + ((i * 7 % 5) + 5) % 5 * .02; G.add(M3.box, 0, -.13, -i, 0, 10.6, .26, .94, 0, .94 * l, .79 * l, .55 * l, 0, 0, 0, 0); } for (const s of [-1, 1]) for (let i = 0; i < 5; i++) G.add(M3.cyl, s * 5.3, .1, -i * 4 + 3, 0, .2, 1.8, .2, 0, .62, .42, .28, 0, 0, 0, 0);
     G.add(M3.palm, -9, -1.4, -13, 1, 1.2, 1.2, 1.2, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.light, 10, -1.5, -24, 0, 1.2, 1.2, 1.2, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.boat, 8, -1.4 + Math.sin(t) * .15, -8, .5, 1.1, 1.1, 1.1, Math.sin(t * .8) * .05, 1, 1, 1, 0, 0, 0, 0);
     G.add(M3.counter, 0, 0, -3.4, 0, 1.12, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.awning, 0, 4.3, -9.6, 0, 1.15, 1, 1.1, 0, 1, 1, 1, 0, 0, 0, 0); G.sprite(A.shadow, 0, .02, -3.2, 10, 3, .05, .05, .2, .3, 1);
@@ -1133,7 +1139,7 @@ const UI = (() => {
     if (cur.mode === 'endless') return ['Washed out!', `You sank ${S.bossKills} boss${S.bossKills === 1 ? '' : 'es'}`];
     const p = Math.round(runProgress(S) * 100); return [p > 70 ? 'So close!' : 'Washed out!', `${p}% of the way to the boss`];
   }
-  const upName = { crew: 'More otters', dmg: 'Stronger shots', rate: 'Faster fire', grill: 'More grills', recipe: 'Better recipe', net: 'Bigger nets' };
+  const upName = { crew: 'More otters', dmg: 'More power', rate: 'Faster fire', grill: 'More grills', recipe: 'Better recipe', net: 'Bigger nets' };
   const upEff = k => { const l = D().up[k], pc = CFG.up[k].per * 100; return k === 'crew' ? `Start with ${1 + l + 1}` : k === 'grill' ? `+${Math.round(45 / (1 + l * .45))}% cooking` : `+${Math.round(k === 'recipe' ? 22 / (1 + l * .22) : k === 'net' ? 12 / (1 + l * .12) : k === 'dmg' ? 13 / (1 + l * .13) : 9 / (1 + l * .09))}% ${k === 'dmg' ? 'damage' : k === 'rate' ? 'speed' : k === 'recipe' ? 'coins' : 'catch'}`; };
   const upCard = (k, free) => { const l = D().up[k], c = upCost(k, l), mx = l >= CFG.up[k].max; return `<button class="up ${free ? 'free can' : ''}" data-a="${free ? 'freeup' : 'buy'}" data-k="${k}"><span style="display:contents">${I[k].replace('<svg', '<svg class="k"')}</span><span>${upName[k]}</span><em>${mx ? 'Max' : upEff(k)}</em><span class="c">${mx ? 'MAX' : free ? I.play + 'Free' : I.coin + num(c)}</span><span class="f"><i></i></span></button>`; };
   function results() {
@@ -1224,7 +1230,7 @@ ${canRev || dbl ? `<div class="row">${canRev ? `<button class="btn ad" data-a="r
   const Q = { n: 0, s: 0, prev: 0, stop: false }; function quality(ms) { if (Q.stop || document.hidden || ms > 200) return; Q.n++; Q.s += ms; if (Q.n < 100) return; const a = Q.s / Q.n; Q.n = Q.s = 0; if (Q.prev) { if (a > Q.prev * .92) { GLR.scale = Math.min(1, GLR.scale / .8); Q.stop = true; return; } Q.prev = 0; } if (a > 19.5 && GLR.scale > .55) { Q.prev = a; GLR.scale *= .8; } }
   function loop(now) {
     requestAnimationFrame(loop); const raw = now - lastT; lastT = now; const dt = clamp(raw / 1000, 0, .05); if (document.hidden) return; quality(raw); Dock.tick(dt); uiT += dt; if (uiT > .12) { uiT = 0; if (scr === 'over' || scr === 'dock') live(); }
-    if (scr === 'dock') { Dock.draw(dt, D().skin); return; } if (paused || !S) return;
+    if (scr === 'dock') { const sh = $('.sheet'); Dock.draw(dt, sh ? clamp(sh.offsetHeight / innerHeight, .2, .75) : .5); return; } if (paused || !S) return;
     const ts = View.frame(dt, acc); if (scr === 'run') { acc += dt * ts; let k = 0; while (acc >= CFG.step && k++ < 5) { acc -= CFG.step; simStep(S); } if (acc > CFG.step) acc = 0; hudTick(dt); if (S.state === 'dead' || S.state === 'win') { overT += dt; if (overT > (S.state === 'win' ? 1.9 : 1.0)) finish(); } }
   }
   async function boot() {

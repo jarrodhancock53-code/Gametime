@@ -25,7 +25,7 @@ export function playRun(M, opt, sk, seed, pref) {
       const sh = S.shots.filter(q => q.z < 17).sort((a, b) => a.z - b.z)[0]; if (sh) { if (sh.gap !== lastZone) { lastZone = sh.gap; see = R() < sk.dodge; } if (see) danger = sh.gap; }
       if (danger !== null) tx = danger;
       else {
-        const vis = S.ents.map(e => ({ e, z: e.at - S.dist })).filter(o => o.z > 0.5 && o.z < 32);
+        for (const e of S.ents) if (e.g === 'add' && e.neg0 === undefined) e.neg0 = e.v < 0; const vis = S.ents.map(e => ({ e, z: e.at - S.dist })).filter(o => o.z > 0.5 && o.z < 32);
         const urch = vis.filter(o => o.e.t === 'urchin' && o.z < 14).sort((a, b) => a.z - b.z)[0];
         const mobs = vis.filter(o => o.e.k === 'mob' && o.e.t !== 'urchin').sort((a, b) => a.z - b.z);
         const objs = vis.filter(o => ['gate', 'crate', 'cage'].includes(o.e.k)).sort((a, b) => a.z - b.z);
@@ -34,9 +34,9 @@ export function playRun(M, opt, sk, seed, pref) {
         if (o0) {
           const grp = objs.filter(o => Math.abs(o.z - o0.z) < 1.5), key = o0.e.pair || o0.e.at.toFixed(1);
           if (!chosen[key] || o0.e.k === 'gate') {
-            const val = o => { const e = o.e; if (pref) { const kind = e.g === 'rate' || e.c === 'rate' ? 'rate' : e.g || e.c === 'crew' || e.k === 'cage' ? 'crew' : 'other'; if (kind === pref) return 5 + (e.v || 0) * 0.001; }
+            const val = o => { const e = o.e; if (pref === 'greedy' && e.k === 'gate' && e.neg0) return 9; if (pref === 'safe' && e.k === 'gate' && e.g === 'add' && !e.neg0) return 9 - e.v * .001; if (pref === 'crew' || pref === 'rate') { const kind = e.g === 'rate' || e.c === 'rate' ? 'rate' : e.g || e.c === 'crew' || e.k === 'cage' ? 'crew' : 'other'; if (kind === pref) return 5 + (e.v || 0) * 0.001; }
               return e.k === 'gate' ? valGate(e) : e.c === 'crew' || e.k === 'cage' ? 0.8 * Math.log((S.n + e.v) / S.n) : e.c === 'rate' ? Math.log(1 + 0.2 / S.rate) : e.c === 'sauce' ? 0.17 : 0.08; };
-            if (!chosen[key] || (R() < sk.smart && o0.z > 3)) chosen[key] = R() < sk.smart ? grp.reduce((a, b) => val(b) > val(a) ? b : a).e : grp[Math.floor(R() * grp.length)].e;
+            if (!chosen[key] || (R() < sk.smart && o0.z > 3)) chosen[key] = R() < sk.smart ? grp.reduce((a, b) => (pref === 'worst' ? val(b) < val(a) : val(b) > val(a)) ? b : a).e : grp[Math.floor(R() * grp.length)].e;
           }
           goal = chosen[key]; if (goal.dead && o0.z > 2) goal = grp.find(o => !o.e.dead)?.e || goal;
           if (o0.e.k === 'gate' && grp.length === 1 && valGate(o0.e) < 0) goal = null;

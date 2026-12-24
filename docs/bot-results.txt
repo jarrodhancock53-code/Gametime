@@ -1,0 +1,44 @@
+
+== poor: 23.9 runs for 12 piers, finished  100%, upgrades/run 2.1, runs with no upgrade    2%, end {"crew":10,"dmg":10,"rate":9,"grill":8,"recipe":6,"net":6}
+ first try  100%  96%   4%  80%  36%  22%  64%  44%  26%  38%  34%  32%
+ all tries  100%  96%  39%  77%  47%  42%  70%  53%  34%  43%  43%  38%
+ run 1-6    100%  96%   6%  58%  66%  52%
+ peak crew    34   46   30   56   45  100  171  156  212  160  182  224
+ secs         44   53   61   60   70   64   67   73   70   74   82   82
+ losses: at boss   85%, boss hp left   28%, by {"grunt":201,"crate":45,"boss":340,"barrel":4,"cage":2,"runner":1,"brute":4}
+
+== avg: 16.5 runs for 12 piers, finished  100%, upgrades/run 2.6, runs with no upgrade    1%, end {"crew":9,"dmg":8,"rate":8,"grill":7,"recipe":5,"net":5}
+ first try  100% 100%  82%  92%  62%  34%  68%  72%  56%  72%  64%  72%
+ all tries  100% 100%  85%  93%  67%  51%  70%  74%  59%  71%  64%  76%
+ run 1-6    100% 100%  82%  92%  64%  54%
+ peak crew    36   56   31   67   46   85  138  144  213  152  163  223
+ secs         44   51   65   58   74   72   72   80   72   79   88   87
+ losses: at boss   77%, boss hp left   27%, by {"boss":103,"grunt":89,"crate":26,"brute":7}
+
+== good: 13.2 runs for 12 piers, finished  100%, upgrades/run 2.8, runs with no upgrade    0%, end {"crew":8,"dmg":7,"rate":7,"grill":6,"recipe":4,"net":4}
+ first try  100% 100% 100% 100% 100% 100%  96%  74% 100%  26% 100% 100%
+ all tries  100% 100% 100% 100% 100% 100%  96%  79% 100%  54% 100% 100%
+ run 1-6    100% 100% 100% 100% 100% 100%
+ peak crew    38   61   33   77   67  101  141   78  240  133  149  240
+ secs         43   51   60   58   67   71   82  110   72   85   89   98
+ losses: at boss   62%, boss hp left   56%, by {"grunt":52,"boss":5,"urchin":1}
+
+== always-best check
+  judges each        win   78% score 3233 bosses 0.8 secs 71
+  always crew        win   74% score 2981 bosses 0.7 secs 74
+  always rate        win   39% score 1687 bosses 0.4 secs 47
+  always greedy      win   77% score 3215 bosses 0.8 secs 69
+  always safe        win   76% score 3020 bosses 0.8 secs 73
+
+== daily
+  poor               win   60% score 1991 bosses 0.6 secs 61
+  avg                win   92% score 2983 bosses 0.9 secs 62
+  good               win  100% score 3488 bosses 1.0 secs 59
+
+== endless
+  poor               win    0% score 15534 bosses 3.0 secs 245
+  avg                win    0% score 21254 bosses 4.1 secs 341
+  good               win    0% score 18438 bosses 3.5 secs 267
+
+1751 jobs, 21s
+  always worst       win   10% score 713 bosses 0.1 secs 31

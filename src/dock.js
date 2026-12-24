@@ -10,9 +10,10 @@ const Dock = (() => {
   function poke() { heat = 2.2; Snd.sizzle(); const n = Math.min(6, 1 + Store.d.up.grill); for (let i = 0; i < n; i++) { const p = gp(i, n); for (let k = 0; k < 4; k++) f({ x: p[0] + (Math.random() - .5), y: 1.7, z: p[1], vy: 2 + Math.random() * 2, life: .6, s: .5, u: G.atlas.glow, col: [1, .5 + Math.random() * .3, .15], add: 1 }); } }
   const gp = (i, n) => { const r = i < 3 ? 0 : 1, m = Math.min(3, n - r * 3), j = i % 3; return [(j - (m - 1) / 2) * 2.05, -6.6 - r * 2.1]; };
   const T = { top: [.2, .64, .98], hor: [.82, .96, 1], sea: [.16, .78, .85], sea2: [.06, .56, .78], light: [1, .97, .88], amb: [.68, .73, .82], fog: .3, curve: .0015 };
-  function draw(dt, skin) {
+  function draw(dt, cover) {
     t += dt; const d = Store.d, A = G.atlas, n = Math.min(6, 1 + d.up.grill), busy = d.raw > 0.5, sp = busy ? (heat > 0 ? 3 : 1) : 0; Object.assign(G.env, T); G.env.time = t; G.env.scroll = 0; G.begin();
-    const dist = 10.6 / (2 * Math.tan(.42) * Math.min(G.aspect, .75)); G.camera(Math.sin(t * .2) * .4, 10.4, dist - 5.6, 0, -4.2, -7.6, .84);
+    // keep the whole stall inside the part of the screen the upgrade sheet leaves free
+    const tn = 2 * Math.tan(.42), dist = Math.max(10.4 / (tn * Math.min(G.aspect, .9)), 9.2 / (tn * (1 - cover))), cy = Math.sin(.46), cz = Math.cos(.46), sx = Math.sin(t * .2) * .4; G.camera(sx, 1.5 + cy * dist, -4.6 + cz * dist, 0, 1.5, -4.6, .84, 0, cover - .04);
     for (let i = -7; i < 14; i++) { const l = .94 + ((i * 7 % 5) + 5) % 5 * .02; G.add(M3.box, 0, -.13, -i, 0, 10.6, .26, .94, 0, .94 * l, .79 * l, .55 * l, 0, 0, 0, 0); } for (const s of [-1, 1]) for (let i = 0; i < 5; i++) G.add(M3.cyl, s * 5.3, .1, -i * 4 + 3, 0, .2, 1.8, .2, 0, .62, .42, .28, 0, 0, 0, 0);
     G.add(M3.palm, -9, -1.4, -13, 1, 1.2, 1.2, 1.2, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.light, 10, -1.5, -24, 0, 1.2, 1.2, 1.2, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.boat, 8, -1.4 + Math.sin(t) * .15, -8, .5, 1.1, 1.1, 1.1, Math.sin(t * .8) * .05, 1, 1, 1, 0, 0, 0, 0);
     G.add(M3.counter, 0, 0, -3.4, 0, 1.12, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0); G.add(M3.awning, 0, 4.3, -9.6, 0, 1.15, 1, 1.1, 0, 1, 1, 1, 0, 0, 0, 0); G.sprite(A.shadow, 0, .02, -3.2, 10, 3, .05, .05, .2, .3, 1);

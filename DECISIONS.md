@@ -10,3 +10,22 @@ Newest at the bottom. Each line is a call I made without asking.
 6. **No interstitial ads anywhere.** The "remove ads" item makes optional rewards instant instead.
 7. **Branch:** you asked for the default branch, so work goes to `main`.
 8. **Pages:** I did not switch Pages on through the API. You asked for the taps instead, so that setting is yours.
+9. **Name:** Holy Chowder. A search turned up similar "Brine" and "Chowder Dash" titles, so I avoided those. I did not run a search on this exact name, and it is not a trademark check.
+10. **Loot is fish, not coins.** It cooks at the dock in real time, including while you play, and up to 1,500 catch while you are away.
+11. **Losing keeps everything you caught.** Every run moves an upgrade forward.
+12. **Fire is a steady stream**, not volleys. Volleys looked like pulses and hid the growth.
+13. **Fish trails between gates** fill the dead air and tempt you off the better lane.
+14. **Red gates are a gamble.** Bots showed "always take the red gate" was as good as thinking, so they now need more shooting and are guarded half the time.
+15. **Pier layouts are picked by bots** from 28 candidates each, to match a target win rate.
+16. **Pier 1 is close to unloseable** on purpose. Pressure starts at pier 3.
+17. **Boss attacks only take the part of the crowd they touch.** A half dodge is half the loss.
+18. **Revive locks your shareable score** at the moment you died, so ads never buy a better challenge score. No revive in Daily or friend runs.
+19. **Hints appear once each**, two to four words, the first time something new shows up.
+20. **Results ignore taps for 0.3 seconds**, so a steering thumb does not press a button.
+21. **Resolution drops by itself** if the phone cannot keep up.
+22. **Cut:** separate captains, a level map, gacha, streak rewards, more than one base.
+
+## Three stranger rounds
+**Round 1:** shots invisible on pale wood; waves too thin; empty stretches; first boss died in 3 seconds; crate rewards too small to read. All fixed.
+**Round 2:** loss text cut off on short phones; dock customers hidden; plain deck; crowd milestones passed silently; no first-time hints. All fixed.
+**Round 3:** one gate strategy always won; first run could be lost; piers 10-11 were a wall; hint text covered the gates; text could blur on iPhone graphics chips. Fixed; the last one can only be confirmed on a phone.

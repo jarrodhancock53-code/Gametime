@@ -19,7 +19,7 @@ c=cos(i1.w);s=sin(i1.w);p.xy=mat2(c,s,-s,c)*p.xy;n.xy=mat2(c,s,-s,c)*n.xy;
 c=cos(i0.w);s=sin(i0.w);p.xz=mat2(c,-s,s,c)*p.xz;n.xz=mat2(c,-s,s,c)*n.xz;
 vec3 w=p+i0.xyz;vV=uCam-w;w=bend(w);vN=n;vC=aC*mix(vec3(1.),i2.rgb,1.);vF=i2.w;vE=aX.y;gl_Position=uVP*vec4(w,1.);vD=gl_Position.w;}`;
   const FM = `#version 300 es
-precision mediump float;in vec3 vN;in vec3 vC;in float vF;in float vE;in float vD;in vec3 vV;uniform vec3 uL;uniform vec3 uA;uniform vec3 uH;uniform float uFog;out vec4 o;
+precision highp float;in vec3 vN;in vec3 vC;in float vF;in float vE;in float vD;in vec3 vV;uniform vec3 uL;uniform vec3 uA;uniform vec3 uH;uniform float uFog;out vec4 o;
 void main(){vec3 n=normalize(vN);float d=dot(n,normalize(vec3(.35,.85,.45)));d=smoothstep(-.35,.95,d);
 vec3 amb=uA*mix(.72,1.12,n.y*.5+.5);vec3 c=vC*(amb*.62+uL*d*.68);float rim=pow(1.-max(0.,dot(n,normalize(vV))),3.);c+=rim*.22*uL*(vC*.5+.5);
 c=mix(c,vC*1.25,vE);c=mix(c,vec3(1.,.98,.92),clamp(vF,0.,1.)*.75);float f=smoothstep(34.,84.,vD)*uFog;o=vec4(mix(c,uH,f),1.);}`;
@@ -30,7 +30,7 @@ void main(){vec2 q=aQ*s1.xy;float c=cos(s0.w),s=sin(s0.w);q=mat2(c,s,-s,c)*q;vec
 if(s4.x<.5)w=bend(w)+uR*q.x+uU*q.y;else if(s4.x<1.5)w=bend(w+vec3(q.x,0.,-q.y));else w=bend(w+vec3(q.x,q.y,0.));
 vT=s2.xy+(aQ*vec2(1.,-1.)+.5)*s2.zw;vC=s3;vA=s4.y;gl_Position=uVP*vec4(w,1.);gl_Position.z-=s1.z*gl_Position.w;}`;
   const FS = `#version 300 es
-precision mediump float;in vec2 vT;in vec4 vC;in float vA;uniform sampler2D uT;out vec4 o;void main(){vec4 t=texture(uT,vT);o=vec4(t.rgb*vC.rgb*vC.a,t.a*vC.a*(1.-vA));if(t.a*vC.a<.004)discard;}`;
+precision highp float;in vec2 vT;in vec4 vC;in float vA;uniform sampler2D uT;out vec4 o;void main(){vec4 t=texture(uT,vT);o=vec4(t.rgb*vC.rgb*vC.a,t.a*vC.a*(1.-vA));if(t.a*vC.a<.004)discard;}`;
   const VW = `#version 300 es
 layout(location=0) in vec2 aQ;uniform mat4 uVP;${CURVE}out vec2 vP;out float vD;void main(){vec3 w=vec3(aQ.x,-1.6,aQ.y);vP=w.xz;w=bend(w);gl_Position=uVP*vec4(w,1.);vD=gl_Position.w;}`;
   const FW = `#version 300 es
@@ -41,7 +41,7 @@ float e=smoothstep(1.1,0.,abs(abs(vP.x)-5.3)+.35*sin(p.y*2.+uT*2.));c+=e*.25;o=v
   const VK = `#version 300 es
 layout(location=0) in vec2 aQ;out float vY;void main(){vY=aQ.y+.5;gl_Position=vec4(aQ*2.,.9999,1.);}`;
   const FK = `#version 300 es
-precision mediump float;in float vY;uniform vec3 uA;uniform vec3 uB;out vec4 o;void main(){o=vec4(mix(uB,uA,smoothstep(.62,1.,vY)),1.);}`;
+precision highp float;in float vY;uniform vec3 uA;uniform vec3 uB;out vec4 o;void main(){o=vec4(mix(uB,uA,smoothstep(.62,1.,vY)),1.);}`;
 
   function prog(v, f) {
     const p = gl.createProgram();
@@ -123,10 +123,10 @@ precision mediump float;in float vY;uniform vec3 uA;uniform vec3 uB;out vec4 o;v
     gl.useProgram(progK.p); gl.uniform3fv(progK.u.uA, env.top); gl.uniform3fv(progK.u.uB, env.hor); gl.bindVertexArray(kVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true);
     gl.useProgram(progW.p); let u = progW.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uCurve, env.curve); gl.uniform1f(u.uT, env.time % 628); gl.uniform1f(u.uS, env.scroll % 1000); gl.uniform3fv(u.uA, env.sea); gl.uniform3fv(u.uB, env.sea2); gl.uniform3fv(u.uH, env.hor); gl.uniform1f(u.uFog, 1); gl.bindVertexArray(wVao); gl.drawArrays(gl.TRIANGLES, 0, wN);
     gl.useProgram(progM.p); u = progM.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uCam, camP); gl.uniform1f(u.uCurve, env.curve); gl.uniform3fv(u.uL, env.light); gl.uniform3fv(u.uA, env.amb); gl.uniform3fv(u.uH, env.hor); gl.uniform1f(u.uFog, env.fog);
-    for (const m of batches.values()) if (m.c) { gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.inst.subarray(0, m.c * FL)); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.c); }
+    for (const m of batches.values()) if (m.c) { gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, m.inst.subarray(0, m.c * FL), gl.STREAM_DRAW); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.c); }
     if (sprN) {
       gl.useProgram(progS.p); u = progS.u; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uCurve, env.curve); gl.uniform3fv(u.uR, camR); gl.uniform3fv(u.uU, camU); gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.bindVertexArray(sprVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, spr.subarray(0, sprN * SL)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sprN); gl.depthMask(true);
+      gl.bindVertexArray(sprVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf); gl.bufferData(gl.ARRAY_BUFFER, spr.subarray(0, sprN * SL), gl.STREAM_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sprN); gl.depthMask(true);
     }
     gl.bindVertexArray(null);
   }

@@ -25,7 +25,7 @@ if (!isMainThread) { parentPort.postMessage(workerData.map(j => [j.id, JOB[j.job
 else {
   const N = +process.argv[2] || 24, secs = (process.argv[3] || 'campaign,choice,daily,endless').split(','), jobs = [], sk = ['poor', 'avg', 'good'];
   if (secs.includes('campaign')) for (const s of sk) for (let i = 0; i < N; i++) jobs.push({ job: 'campaign', s, i });
-  if (secs.includes('choice')) for (const pref of [null, 'crew', 'rate']) for (let l = 3; l <= 12; l++) for (let i = 0; i < Math.ceil(N / 2); i++) jobs.push({ job: 'choice', pref, l, i });
+  if (secs.includes('choice')) for (const pref of [null, 'crew', 'rate', 'greedy', 'safe', 'worst']) for (let l = 3; l <= 12; l++) for (let i = 0; i < Math.ceil(N / 2); i++) jobs.push({ job: 'choice', pref, l, i });
   if (secs.includes('daily')) for (const s of sk) for (let i = 0; i < N * 2; i++) jobs.push({ job: 'daily', s, i });
   if (secs.includes('endless')) for (const s of sk) for (let i = 0; i < Math.ceil(N / 3); i++) jobs.push({ job: 'endless', s, i });
   jobs.forEach((j, i) => j.id = i); const k = Math.max(1, os.cpus().length), out = [];
@@ -40,7 +40,7 @@ else {
     console.log(` losses: at boss ${pc(avg(lo.map(r => +(r.boss !== null))))}, boss hp left ${pc(avg(lo.filter(r => r.boss !== null).map(r => r.boss)))}, by ${JSON.stringify(lo.reduce((o, r) => (o[r.by] = (o[r.by] || 0) + 1, o), {}))}`);
   }
   const line = (n, a) => console.log(' ', n.padEnd(18), 'win', pc(avg(a.map(x => +x.win))), 'score', avg(a.map(x => x.score)).toFixed(0), 'bosses', avg(a.map(x => x.bk)).toFixed(1), 'secs', avg(a.map(x => x.t)).toFixed(0));
-  if (secs.includes('choice')) { console.log('\n== always-best check'); for (const p of [null, 'crew', 'rate']) line(p ? 'always ' + p : 'judges each', get(j => j.job === 'choice' && j.pref === p)); }
+  if (secs.includes('choice')) { console.log('\n== always-best check'); for (const p of [null, 'crew', 'rate', 'greedy', 'safe', 'worst']) line(p ? 'always ' + p : 'judges each', get(j => j.job === 'choice' && j.pref === p)); }
   for (const m of ['daily', 'endless']) if (secs.includes(m)) { console.log('\n== ' + m); for (const s of sk) line(s, get(j => j.job === m && j.s === s)); }
   console.log(`\n${jobs.length} jobs, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }

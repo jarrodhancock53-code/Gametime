@@ -39,6 +39,7 @@ const Snd = (() => {
     warn() { if (ok('w', 0.2)) { tone(520, 520, 0.1, 0.16, 'square'); tone(520, 520, 0.1, 0.16, 'square', 0.16); } }, slam() { if (ok('sl', 0.08)) { tone(130, 32, 0.4, 0.85); hiss(500, 80, 0.32, 0.6, 0.6, 'lowpass'); } },
     roar() { if (ok('r', 0.5)) { tone(95, 48, 0.9, 0.5, 'sawtooth'); tone(141, 60, 0.9, 0.28, 'square', 0.03); hiss(420, 120, 0.9, 0.5, 0.8); } }, bossDie() { if (ok('bd', 0.5)) { hiss(900, 40, 1.4, 0.9, 0.4, 'lowpass'); tone(160, 24, 1.2, 0.8); [0, 4, 7, 12, 16, 19].forEach((n, i) => pluck(60 + n, 0.25, 0.55 + i * 0.09)); } },
     win() { if (ok('wi', 0.5)) [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => pluck(67 + n, 0.26, i * 0.09, out, 0.4)); }, lose() { if (ok('lo', 0.5)) [7, 5, 3, 0].forEach((n, i) => pluck(57 + n, 0.26, i * 0.15, out, 0.4)); },
+    milestone() { if (ok('ms', 0.3)) [0, 4, 7, 12, 16, 12, 16, 19].forEach((n, i) => pluck(72 + n, 0.2, i * 0.055)); },
     coin() { if (ok('c', 0.05)) { tone(1320, 1320, 0.05, 0.09, 'square'); tone(1760, 1760, 0.12, 0.09, 'square', 0.045); } }, buy() { if (ok('b', 0.08)) [0, 5, 9, 12].forEach((n, i) => pluck(74 + n, 0.2, i * 0.05)); }, tap() { if (ok('ta', 0.03)) tone(520, 380, 0.05, 0.12, 'triangle'); }, no() { if (ok('no', 0.1)) tone(200, 150, 0.12, 0.16, 'square'); }, sizzle() { if (ok('sz', 0.12)) hiss(5200, 3800, 0.2, 0.1, 0.6, 'highpass'); },
   };
 })();
